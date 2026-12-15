@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acesso por CPF — Agenda Escolar</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --err: #b91c1c;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+
+    .box {
+      max-width: 460px;
+      margin: 24px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    h1 { font-size: 1.2rem; margin: 0 0 6px 0; }
+    p { margin: 6px 0; font-size: 0.9rem; line-height: 1.4; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .err { color: var(--err); font-size: 0.82rem; font-weight: 600; margin-top: 6px; }
+
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 12px 0 4px; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      background: #fff;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+
+    .sessao-card {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h1>Agenda Escolar</h1>
+  <p class="muted">Acesso rápido pelo CPF cadastrado pela diretoria.</p>
+
+  <!-- TELA DE ACESSO POR CPF -->
+  <div id="etapaCpf">
+    <label for="inputCpf">CPF</label>
+    <input
+      id="inputCpf"
+      placeholder="000.000.000-00"
+      inputmode="numeric"
+      maxlength="14"
+      oninput="aoDigitarCpf()"
+    />
+    <div id="msgCpf" class="err"></div>
+    <button id="btnEntrarCpf" type="button" onclick="entrarPorCpf()">Entrar</button>
+  </div>
+
+  <!-- TELA AUTENTICADA (BASE PARA OS PAINÉIS DE DIRETOR, PROFESSOR E PAI) -->
+  <div id="etapaAutenticado" class="hidden">
+    <div class="sessao-card">
+      <strong>Acesso liberado</strong>
+      <p id="dadosUsuarioLogado"></p>
+    </div>
+    <button type="button" class="secondary" onclick="sair()">Sair</button>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://tehamxunjxcezpkosstj.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_9GbwYMGKTephNzjb8dvGoQ_czSz6R_p";
+  const STORAGE_KEY = "agenda_escolar_sessao_cpf";
+
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let perfilAtual = null;
+
+  function limparCpf(v) {
+    return (v || "").replace(/\D/g, "").slice(0, 11);
+  }
+
+  function formatarCpf(v) {
+    const d = limparCpf(v);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return `${d.slice(0,3)}.${d.slice(3)}`;
+    if (d.length <= 9) return `${d.slice(0,3)}.${d.slice(3,6)}.${d.slice(6)}`;
+    return `${d.slice(0,3)}.${d.slice(3,6)}.${d.slice(6,9)}-${d.slice(9)}`;
+  }
+
+  function aoDigitarCpf() {
+    const el = document.getElementById("inputCpf");
+    el.value = formatarCpf(el.value);
+    document.getElementById("msgCpf").textContent = "";
+  }
+
+  function mostrarEtapa(idAtivo) {
+    ["etapaCpf", "etapaAutenticado"].forEach(id => {
+      document.getElementById(id).classList.toggle("hidden", id !== idAtivo);
+    });
+  }
+
+  async function entrarPorCpf() {
+    const cpfLimpo = limparCpf(document.getElementById("inputCpf").value);
+    const msgEl = document.getElementById("msgCpf");
+
+    if (cpfLimpo.length !== 11) {
+      msgEl.textContent = "Digite um CPF válido com 11 números.";
+      return;
+    }
+
+    msgEl.textContent = "";
+    const btn = document.getElementById("btnEntrarCpf");
+    btn.disabled = true;
+    btn.textContent = "Entrando...";
+
+    try {
+      const { data, error } = await supabaseClient.rpc("verificar_cpf_acesso", { p_cpf: cpfLimpo });
+      if (error) throw error;
+
+      const registro = Array.isArray(data) ? data[0] : data;
+      if (!registro) {
+        msgEl.textContent = "CPF não encontrado. Solicite o cadastro prévio à diretoria.";
+        return;
+      }
+
+      perfilAtual = registro;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(perfilAtual));
+      renderizarSessaoAtiva();
+    } catch (err) {
+      msgEl.textContent = "Erro ao consultar CPF. Verifique a conexão com o banco.";
+      console.error("Erro entrarPorCpf:", err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Entrar";
+    }
+  }
+
+  function renderizarSessaoAtiva() {
+    if (!perfilAtual) return;
+    mostrarEtapa("etapaAutenticado");
+    document.getElementById("dadosUsuarioLogado").innerHTML =
+      `<strong>Nome:</strong> ${perfilAtual.nome}<br/>` +
+      `<strong>CPF:</strong> ${formatarCpf(perfilAtual.cpf)}<br/>` +
+      `<strong>Perfil:</strong> ${perfilAtual.role}<br/>` +
+      `<strong>Escola ID:</strong> ${perfilAtual.escola_id}`;
+  }
+
+  function sair() {
+    perfilAtual = null;
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById("inputCpf").value = "";
+    document.getElementById("msgCpf").textContent = "";
+    mostrarEtapa("etapaCpf");
+  }
+
+  // Restaura sessão salva se houver
+  (function restaurarSessao() {
+    try {
+      const salva = localStorage.getItem(STORAGE_KEY);
+      if (salva) {
+        perfilAtual = JSON.parse(salva);
+        if (perfilAtual && perfilAtual.cpf) {
+          renderizarSessaoAtiva();
+        }
+      }
+    } catch (e) {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  })();
+</script>
+</body>
+</html>
