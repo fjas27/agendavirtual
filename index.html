@@ -374,8 +374,8 @@
         <h2>Criar Nova Turma</h2>
         <div class="grid-2">
           <div>
-            <label for="dirNomeTurma">Nome da Turma</label>
-            <input id="dirNomeTurma" placeholder="Ex: Maternal II - Manhã" oninput="formatarCapitalizacaoInput(this)" />
+            <label for="dirNomeTurma">Nome da Turma (MAIÚSCULAS)</label>
+            <input id="dirNomeTurma" placeholder="EX: MATERNAL II - MANHÃ" oninput="formatarMaiusculasInput(this)" />
           </div>
           <div>
             <label for="dirAnoTurma">Ano Letivo (Padrão 2027)</label>
@@ -486,19 +486,39 @@
         <div id="msgDirAluno" class="ok"></div>
       </div>
 
-      <!-- 4. ABA CADASTRO ALUNO (ESPELHO COMPLETO + WHATSAPP) -->
+      <!-- 4. ABA CADASTRO ALUNO (TURMA -> ALUNO + CASCATA + EDITAR NOME + WHATSAPP) -->
       <div id="dirFichaAluno" class="card hidden">
         <h2>Cadastro Completo do Aluno (Ficha Espelho)</h2>
-        <p class="muted">Visualize e atualize os dados da matrícula, responsáveis, contatos de emergência, alergias, restrições e pediatra com link direto para WhatsApp.</p>
+        <p class="muted">Selecione primeiro a turma, depois escolha o aluno ou exiba todos os cadastros da turma em cascata.</p>
 
-        <label for="selFichaAluno">Selecione o Aluno</label>
-        <select id="selFichaAluno" onchange="carregarFichaAlunoSelecionado()"></select>
+        <div class="grid-2">
+          <div>
+            <label for="selFichaTurma">1. Selecione a Turma</label>
+            <select id="selFichaTurma" onchange="aoSelecionarTurmaFichaAluno()"></select>
+          </div>
+          <div>
+            <label for="selFichaAluno">2. Selecione o Aluno da Turma</label>
+            <select id="selFichaAluno" onchange="carregarFichaAlunoSelecionado()"></select>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="secondary small" onclick="alternarCascataTurma()">📋 Mostrar Todos da Turma em Cascata</button>
+        </div>
+
+        <div id="boxCascataTurma" class="hidden" style="margin-top:14px;"></div>
 
         <div id="boxDetalhesFichaAluno" class="hidden" style="margin-top:14px;">
           <div class="list-item" style="background:#f8fafc;">
             <div><strong>Matrícula Nº:</strong> <span id="fichaMatricula" class="badge"></span></div>
-            <div style="margin-top:6px;"><strong>Aluno:</strong> <span id="fichaNomeAluno"></span> • <strong>Nascimento:</strong> <span id="fichaNascAluno"></span></div>
-            <div style="margin-top:4px;"><strong>Turma:</strong> <span id="fichaTurmaAluno"></span></div>
+            <div style="margin-top:8px;">
+              <label for="fichaEditarNomeAluno">Nome do Aluno (Editável)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="fichaEditarNomeAluno" style="flex:1;min-width:200px;" oninput="formatarCapitalizacaoInput(this)" />
+                <button type="button" class="secondary small" onclick="salvarNomeAlunoEditado()">Salvar Nome</button>
+              </div>
+            </div>
+            <div style="margin-top:8px;"><strong>Nascimento:</strong> <span id="fichaNascAluno"></span> • <strong>Turma:</strong> <span id="fichaTurmaAluno"></span></div>
           </div>
 
           <div class="grid-2">
@@ -653,19 +673,26 @@
       <div id="dirCardapio" class="card hidden">
         <h2>Cardápio Mensal por Turma</h2>
 
-        <!-- Cadastro rápido de alimentos em ordem alfabética -->
+        <!-- Cadastro de alimentos únicos e combinações em ordem alfabética -->
         <div class="list-item" style="background:#f8fafc;">
-          <h3>Banco de Alimentos (Ordem Alfabética)</h3>
+          <h3>Banco de Alimentos e Combinações (Ordem Alfabética)</h3>
+          <p class="muted">Cadastre itens únicos (ex.: Pão, Banana, Suco de Uva) ou combinações prontas (ex.: Biscoito + Suco de Uva ou Macarrão + Feijão + Carne Moída).</p>
           <div class="grid-2">
             <div>
-              <input id="novoAlimentoNome" placeholder="Adicionar Alimento (Ex: Carne Moída, Pão, Legumes)" oninput="formatarCapitalizacaoInput(this)" />
+              <label for="novoAlimentoNome">Alimento Único ou Combinação</label>
+              <input id="novoAlimentoNome" placeholder="Ex: Pão ou Biscoito + Suco de Uva" oninput="formatarCapitalizacaoInput(this)" />
             </div>
             <div>
-              <button type="button" class="full" style="margin-top:0;" onclick="adicionarAlimentoCatalogo()">+ Adicionar Alimento</button>
+              <label for="selItemCombinar">Ou montar Combinação com itens existentes</label>
+              <div style="display:flex;gap:6px;">
+                <select id="selItemCombinar"></select>
+                <button type="button" class="secondary small" onclick="acrescentarNaCombinacao()">+ Combinar</button>
+              </div>
             </div>
           </div>
+          <button type="button" class="full" onclick="adicionarAlimentoCatalogo()">Salvar Alimento / Combinação</button>
           <div id="msgAlimento" class="ok"></div>
-          <div id="listaAlimentosChips" class="chip-list"></div>
+          <div id="listaAlimentosChips" style="margin-top:10px;"></div>
           <datalist id="datalistAlimentos"></datalist>
         </div>
 
@@ -1133,7 +1160,11 @@
 
     cacheTurmas = (data || []).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
-    const selectsIds = ["dirSelTurmaVinc", "dirSelTurmaAluno", "modalSelTurmaAviso", "cardapioSelTurma", "gestaoSelTurma"];
+    cacheTurmas = (data || [])
+      .map(t => ({ ...t, nome: (t.nome || "").toUpperCase() }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+    const selectsIds = ["dirSelTurmaVinc", "dirSelTurmaAluno", "modalSelTurmaAviso", "cardapioSelTurma", "gestaoSelTurma", "selFichaTurma"];
     if (cacheTurmas.length === 0) {
       listaEl.textContent = "Nenhuma turma cadastrada ainda.";
       selectsIds.forEach(id => {
@@ -1143,19 +1174,35 @@
       return;
     }
 
-    listaEl.innerHTML = cacheTurmas.map(t =>
-      `<div class="list-item"><strong>${t.nome}</strong> <span class="badge">${t.ano_letivo || 2027}</span></div>`
-    ).join("");
+    listaEl.innerHTML = cacheTurmas.map(t => `
+      <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div><strong>${t.nome}</strong> <span class="badge">${t.ano_letivo || 2027}</span></div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="secondary small" onclick="editarNomeTurma('${t.id}', '${t.nome.replace(/'/g, "\'")}')">Editar</button>
+          <button type="button" class="secondary small" style="color:var(--err);" onclick="excluirTurma('${t.id}', '${t.nome.replace(/'/g, "\'")}')">Excluir</button>
+        </div>
+      </div>
+    `).join("");
 
     const opts = cacheTurmas.map(t => `<option value="${t.id}">${t.nome} (${t.ano_letivo || 2027})</option>`).join("");
     selectsIds.forEach(id => {
       const el = document.getElementById(id);
       if (el) el.innerHTML = opts;
     });
+
+    if (typeof aoSelecionarTurmaFichaAluno === "function" && cacheAlunos.length > 0) {
+      aoSelecionarTurmaFichaAluno();
+    }
+  }
+
+  function formatarMaiusculasInput(el) {
+    const pos = el.selectionStart;
+    el.value = (el.value || "").toUpperCase();
+    if (typeof pos === "number") el.setSelectionRange(pos, pos);
   }
 
   async function diretorCriarTurma() {
-    const nome = capitalizarPalavras(document.getElementById("dirNomeTurma").value.trim());
+    const nomeUpper = (document.getElementById("dirNomeTurma").value || "").trim().replace(/\s+/g, " ").toUpperCase();
     let ano = parseInt(document.getElementById("dirAnoTurma").value, 10);
     if (!ano || ano < 2027) ano = 2027;
 
@@ -1163,15 +1210,22 @@
     msg.className = "ok";
     msg.textContent = "";
 
-    if (!nome) {
+    if (!nomeUpper) {
       msg.className = "err";
       msg.textContent = "Informe o nome da turma.";
       return;
     }
 
+    const duplicada = cacheTurmas.some(t => t.nome.toUpperCase() === nomeUpper && (t.ano_letivo || 2027) === ano);
+    if (duplicada) {
+      msg.className = "err";
+      msg.textContent = `A turma "${nomeUpper}" já está criada para ${ano}.`;
+      return;
+    }
+
     const { error } = await supabaseClient.rpc("diretor_criar_turma", {
       p_diretor_cpf: perfilAtual.cpf,
-      p_nome: nome,
+      p_nome: nomeUpper,
       p_ano_letivo: ano
     });
 
@@ -1184,6 +1238,50 @@
     document.getElementById("dirNomeTurma").value = "";
     document.getElementById("dirAnoTurma").value = "2027";
     msg.textContent = "Turma criada com sucesso!";
+    await diretorCarregarTurmas();
+    atualizarPainelGestaoEscolar();
+  }
+
+  async function editarNomeTurma(turmaId, nomeAtual) {
+    const novo = prompt("Novo nome da turma (será salvo em MAIÚSCULAS):", nomeAtual);
+    if (!novo) return;
+    const novoUpper = novo.trim().replace(/\s+/g, " ").toUpperCase();
+    if (!novoUpper) return;
+
+    const msg = document.getElementById("msgDirTurma");
+    const { error } = await supabaseClient.rpc("diretor_editar_turma", {
+      p_diretor_cpf: perfilAtual.cpf,
+      p_turma_id: turmaId,
+      p_novo_nome: novoUpper
+    });
+
+    if (error) {
+      msg.className = "err";
+      msg.textContent = error.message;
+      return;
+    }
+    msg.className = "ok";
+    msg.textContent = `Turma atualizada para "${novoUpper}"!`;
+    await diretorCarregarTurmas();
+    atualizarPainelGestaoEscolar();
+  }
+
+  async function excluirTurma(turmaId, nomeTurma) {
+    if (!confirm(`Deseja realmente excluir a turma "${nomeTurma}"?`)) return;
+    const msg = document.getElementById("msgDirTurma");
+
+    const { error } = await supabaseClient.rpc("diretor_excluir_turma", {
+      p_diretor_cpf: perfilAtual.cpf,
+      p_turma_id: turmaId
+    });
+
+    if (error) {
+      msg.className = "err";
+      msg.textContent = error.message;
+      return;
+    }
+    msg.className = "ok";
+    msg.textContent = `Turma "${nomeTurma}" excluída.`;
     await diretorCarregarTurmas();
     atualizarPainelGestaoEscolar();
   }
@@ -1326,18 +1424,103 @@
 
     cacheAlunos = (data || []).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
-    const opts = cacheAlunos.length === 0
+    const optsTodos = cacheAlunos.length === 0
       ? "<option value=''>Nenhum aluno cadastrado</option>"
       : cacheAlunos.map(a => `<option value="${a.id}">[Mat. ${a.matricula || "-"}] ${a.nome}</option>`).join("");
 
-    document.getElementById("selFichaAluno").innerHTML = opts;
-    document.getElementById("avisoSelAluno").innerHTML = opts;
+    document.getElementById("avisoSelAluno").innerHTML = optsTodos;
+    aoSelecionarTurmaFichaAluno();
+  }
 
-    if (cacheAlunos.length > 0) {
-      carregarFichaAlunoSelecionado();
-    } else {
-      document.getElementById("boxDetalhesFichaAluno").classList.add("hidden");
+  function aoSelecionarTurmaFichaAluno() {
+    const turmaId = document.getElementById("selFichaTurma")?.value || "";
+    const selAluno = document.getElementById("selFichaAluno");
+    const box = document.getElementById("boxDetalhesFichaAluno");
+    if (!selAluno) return;
+
+    const alunosTurma = cacheAlunos.filter(a => a.turma_id === turmaId);
+    if (alunosTurma.length === 0) {
+      selAluno.innerHTML = "<option value=''>Nenhum aluno nesta turma</option>";
+      box.classList.add("hidden");
+      return;
     }
+
+    selAluno.innerHTML = alunosTurma
+      .map(a => `<option value="${a.id}">[Mat. ${a.matricula || "-"}] ${a.nome}</option>`)
+      .join("");
+    carregarFichaAlunoSelecionado();
+
+    if (!document.getElementById("boxCascataTurma").classList.contains("hidden")) {
+      renderizarCascataTurma();
+    }
+  }
+
+  function alternarCascataTurma() {
+    const cascataEl = document.getElementById("boxCascataTurma");
+    const vaiAbrir = cascataEl.classList.contains("hidden");
+    cascataEl.classList.toggle("hidden", !vaiAbrir);
+    if (vaiAbrir) renderizarCascataTurma();
+  }
+
+  function renderizarCascataTurma() {
+    const turmaId = document.getElementById("selFichaTurma")?.value || "";
+    const turma = cacheTurmas.find(t => t.id === turmaId);
+    const alunosTurma = cacheAlunos.filter(a => a.turma_id === turmaId);
+    const cascataEl = document.getElementById("boxCascataTurma");
+
+    if (alunosTurma.length === 0) {
+      cascataEl.innerHTML = `<div class="list-item"><span class="muted">Nenhum aluno cadastrado na turma ${turma ? turma.nome : "selecionada"}.</span></div>`;
+      return;
+    }
+
+    cascataEl.innerHTML = `<h3>Cadastros em Cascata — ${turma ? turma.nome : "Turma"} (${alunosTurma.length})</h3>` + alunosTurma.map(a => `
+      <div class="list-item" style="background:#f8fafc;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong>${a.nome}</strong>
+          <span class="badge">Mat. ${a.matricula || "-"}</span>
+        </div>
+        <div class="muted" style="margin-top:4px;">Nascimento: ${isoParaBr(a.data_nascimento)}</div>
+        <div style="margin-top:6px;font-size:0.86rem;">
+          <strong>Pai:</strong> ${a.nome_pai || "-"} ${a.telefone_pai ? `(${formatarTelefoneTexto(a.telefone_pai)})` : ""} •
+          <strong>Mãe:</strong> ${a.nome_mae || "-"} ${a.telefone_mae ? `(${formatarTelefoneTexto(a.telefone_mae)})` : ""}
+        </div>
+        <div style="margin-top:4px;font-size:0.86rem;">
+          <strong>Autorizado:</strong> ${a.pessoa_autorizada_retirada || "-"} • <strong>Pediatra:</strong> ${a.nome_pediatra || "-"}
+        </div>
+        <div style="margin-top:4px;font-size:0.86rem;">
+          <strong>Restrições / Alergias:</strong> ${a.possui_restricao ? (a.detalhes_restricao || "Sim") : "Nenhuma"}
+        </div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${linkWhatsAppHtml(a.telefone_pai, "Pai")}
+          ${linkWhatsAppHtml(a.telefone_mae, "Mãe")}
+          ${linkWhatsAppHtml(a.telefone_pediatra, "Pediatra")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function salvarNomeAlunoEditado() {
+    const id = document.getElementById("selFichaAluno").value;
+    const novoNome = capitalizarPalavras(document.getElementById("fichaEditarNomeAluno").value.trim());
+    const msg = document.getElementById("msgFichaAluno");
+    if (!id || !novoNome) return;
+
+    const { error } = await supabaseClient.rpc("diretor_editar_nome_aluno", {
+      p_diretor_cpf: perfilAtual.cpf,
+      p_aluno_id: id,
+      p_novo_nome: novoNome
+    });
+
+    if (error) {
+      msg.className = "err";
+      msg.textContent = error.message;
+      return;
+    }
+
+    msg.className = "ok";
+    msg.textContent = "Nome do aluno atualizado!";
+    await diretorCarregarAlunos();
+    atualizarPainelGestaoEscolar();
   }
 
   async function diretorCadastrarAluno() {
@@ -1426,7 +1609,7 @@
     const turma = cacheTurmas.find(t => t.id === aluno.turma_id);
 
     document.getElementById("fichaMatricula").textContent = aluno.matricula || "-";
-    document.getElementById("fichaNomeAluno").textContent = aluno.nome;
+    document.getElementById("fichaEditarNomeAluno").value = aluno.nome;
     document.getElementById("fichaNascAluno").textContent = isoParaBr(aluno.data_nascimento);
     document.getElementById("fichaTurmaAluno").textContent = turma ? turma.nome : "Sem turma";
 
@@ -1705,14 +1888,80 @@
       .eq("escola_id", perfilAtual.escola_id)
       .order("nome", { ascending: true });
 
-    cacheAlimentos = (data || []).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    cacheAlimentos = (data || [])
+      .map(al => ({ ...al, nome: capitalizarPalavras(al.nome) }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+    const selComb = document.getElementById("selItemCombinar");
+    if (selComb) {
+      selComb.innerHTML = cacheAlimentos.length === 0
+        ? "<option value=''>Sem itens para combinar</option>"
+        : cacheAlimentos.map(al => `<option value="${al.nome.replace(/"/g, "&quot;")}">${al.nome}</option>`).join("");
+    }
+
     document.getElementById("listaAlimentosChips").innerHTML = cacheAlimentos.length === 0
-      ? "<span class='muted'>Nenhum alimento adicionado ainda.</span>"
-      : cacheAlimentos.map(al => `<span class="chip">${al.nome}</span>`).join("");
+      ? "<span class='muted'>Nenhum alimento ou combinação adicionado ainda.</span>"
+      : cacheAlimentos.map(al => `
+          <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;margin-bottom:6px;">
+            <span><strong>${al.nome}</strong></span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="secondary small" onclick="editarAlimentoCatalogo('${al.id}', '${al.nome.replace(/'/g, "\'")}')">Editar</button>
+              <button type="button" class="secondary small" style="color:var(--err);" onclick="excluirAlimentoCatalogo('${al.id}', '${al.nome.replace(/'/g, "\'")}')">Excluir</button>
+            </div>
+          </div>
+        `).join("");
 
     document.getElementById("datalistAlimentos").innerHTML = cacheAlimentos
       .map(al => `<option value="${al.nome}"></option>`)
       .join("");
+  }
+
+  function acrescentarNaCombinacao() {
+    const item = document.getElementById("selItemCombinar")?.value;
+    if (!item) return;
+    const inp = document.getElementById("novoAlimentoNome");
+    const atual = inp.value.trim();
+    inp.value = atual ? `${atual} + ${item}` : item;
+  }
+
+  async function editarAlimentoCatalogo(id, nomeAtual) {
+    const novo = prompt("Editar alimento ou combinação:", nomeAtual);
+    if (!novo) return;
+    const nomeCap = capitalizarPalavras(novo.trim().replace(/\s+/g, " "));
+    if (!nomeCap) return;
+
+    const { error } = await supabaseClient
+      .from("alimentos_catalogo")
+      .update({ nome: nomeCap })
+      .eq("id", id);
+
+    const msg = document.getElementById("msgAlimento");
+    if (error) {
+      msg.className = "err";
+      msg.textContent = error.message;
+      return;
+    }
+    msg.className = "ok";
+    msg.textContent = "Item atualizado com sucesso!";
+    await carregarAlimentosCatalogo();
+  }
+
+  async function excluirAlimentoCatalogo(id, nomeItem) {
+    if (!confirm(`Excluir "${nomeItem}" do catálogo?`)) return;
+    const { error } = await supabaseClient
+      .from("alimentos_catalogo")
+      .delete()
+      .eq("id", id);
+
+    const msg = document.getElementById("msgAlimento");
+    if (error) {
+      msg.className = "err";
+      msg.textContent = error.message;
+      return;
+    }
+    msg.className = "ok";
+    msg.textContent = `"${nomeItem}" excluído.`;
+    await carregarAlimentosCatalogo();
   }
 
   async function adicionarAlimentoCatalogo() {
