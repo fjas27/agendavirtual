@@ -394,8 +394,8 @@
             <select id="dirSelTurmaVinc"></select>
           </div>
           <div>
-            <label for="dirCpfProfVinc">CPF do Professor</label>
-            <input id="dirCpfProfVinc" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" oninput="aplicarMascaraCpf(this)" />
+            <label for="dirSelProfVinc">Professor Cadastrado</label>
+            <select id="dirSelProfVinc"></select>
           </div>
         </div>
         <button type="button" class="full" onclick="diretorVincularProfessor()">Vincular Professor</button>
@@ -433,14 +433,18 @@
       <div id="dirAlunos" class="card hidden">
         <h2>Cadastrar Novo Aluno (Matrícula Automática)</h2>
         <p class="muted">Ao salvar, o sistema gera automaticamente o número de matrícula único do aluno e exige pelo menos 1 responsável completo.</p>
-        <div class="grid-2">
+        <div class="grid-3">
           <div>
             <label for="dirNomeAluno">Nome do Aluno *</label>
             <input id="dirNomeAluno" placeholder="Nome completo da criança" oninput="formatarCapitalizacaoInput(this)" />
           </div>
           <div>
-            <label for="dirNascAluno">Data de Nascimento * (DD/MM/AAAA — 1970 até hoje)</label>
+            <label for="dirNascAluno">Data de Nascimento * (DD/MM/AAAA)</label>
             <input id="dirNascAluno" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="aplicarMascaraData(this)" />
+          </div>
+          <div>
+            <label for="dirCpfAluno">CPF do Aluno (opcional)</label>
+            <input id="dirCpfAluno" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" oninput="aplicarMascaraCpf(this)" />
           </div>
         </div>
         <label for="dirSelTurmaAluno">Turma *</label>
@@ -1186,14 +1190,14 @@
 
   async function diretorVincularProfessor() {
     const turmaId = document.getElementById("dirSelTurmaVinc").value;
-    const cpfProf = limparDigitos(document.getElementById("dirCpfProfVinc").value).slice(0, 11);
+    const cpfProf = limparDigitos(document.getElementById("dirSelProfVinc").value).slice(0, 11);
     const msg = document.getElementById("msgDirVinc");
     msg.className = "ok";
     msg.textContent = "";
 
     if (!turmaId || cpfProf.length !== 11) {
       msg.className = "err";
-      msg.textContent = "Selecione uma turma e informe o CPF completo do professor.";
+      msg.textContent = "Selecione uma turma e um professor cadastrado.";
       return;
     }
 
@@ -1209,11 +1213,20 @@
       return;
     }
 
-    document.getElementById("dirCpfProfVinc").value = "";
     msg.textContent = "Professor vinculado à turma!";
   }
 
   /* ===================== 2. PROFESSORES ===================== */
+  function calcularIdadeJs(dataIso) {
+    if (!dataIso) return null;
+    const [y, m, d] = dataIso.split("-").map(Number);
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - y;
+    const mesDiff = (hoje.getMonth() + 1) - m;
+    if (mesDiff < 0 || (mesDiff === 0 && hoje.getDate() < d)) idade--;
+    return idade >= 0 ? idade : null;
+  }
+
   async function diretorCarregarProfessores() {
     const { data, error } = await supabaseClient
       .from("usuarios_acesso")
@@ -1223,23 +1236,37 @@
       .order("nome", { ascending: true });
 
     const listaEl = document.getElementById("listaProfessoresDiretor");
+    const selVinc = document.getElementById("dirSelProfVinc");
+
     if (error) {
       listaEl.innerHTML = `<div class="err">Erro ao carregar professores: ${error.message}</div>`;
       return;
     }
 
-    cacheProfessores = (data || []).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    cacheProfessores = (data || [])
+      .map(p => ({ ...p, nome: capitalizarPalavras(p.nome) }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+    if (selVinc) {
+      selVinc.innerHTML = cacheProfessores.length === 0
+        ? "<option value=''>Cadastre um professor primeiro</option>"
+        : cacheProfessores.map(p => `<option value="${p.cpf}">${p.nome} (${formatarCpfTexto(p.cpf)})</option>`).join("");
+    }
+
     if (cacheProfessores.length === 0) {
       listaEl.textContent = "Nenhum professor cadastrado ainda.";
       return;
     }
 
-    listaEl.innerHTML = cacheProfessores.map(p => `
-      <div class="list-item">
-        <strong>${capitalizarPalavras(p.nome)}</strong><br/>
-        <span class="muted">CPF: ${formatarCpfTexto(p.cpf)}${p.data_nascimento ? ` • Nascimento: ${isoParaBr(p.data_nascimento)}` : ""}</span>
-      </div>
-    `).join("");
+    listaEl.innerHTML = cacheProfessores.map(p => {
+      const idade = calcularIdadeJs(p.data_nascimento);
+      return `
+        <div class="list-item">
+          <strong>${p.nome}</strong> <span class="badge">PR</span><br/>
+          <span class="muted">CPF: ${formatarCpfTexto(p.cpf)}${p.data_nascimento ? ` • Nascimento: ${isoParaBr(p.data_nascimento)}` : ""}${idade !== null ? ` • Idade: ${idade} anos` : ""}</span>
+        </div>
+      `;
+    }).join("");
   }
 
   async function diretorSalvarProfessor() {
@@ -1352,11 +1379,14 @@
       return;
     }
 
+    const cpfAluno = limparDigitos(document.getElementById("dirCpfAluno")?.value || "").slice(0, 11) || null;
+
     const { data, error } = await supabaseClient.rpc("diretor_cadastrar_aluno", {
       p_diretor_cpf: perfilAtual.cpf,
       p_nome_aluno: nomeAluno,
       p_data_nascimento: valData.iso,
       p_turma_id: turmaId,
+      p_cpf_aluno: cpfAluno,
       p_cpf_pai: cpfPai,
       p_nome_pai: nomePai,
       p_telefone_pai: telPai,
@@ -1967,15 +1997,75 @@
   function mostrarDetalhesDia(iso) {
     const evs = obterEventosDoDia(iso);
     const box = document.getElementById("calDetalheDia");
-    if (evs.length === 0) {
-      box.classList.add("hidden");
+    box.classList.remove("hidden");
+
+    const turmaOpts = cacheTurmas.map(t => `<option value="${t.id}">${t.nome}</option>`).join("");
+    const evsHtml = evs.length === 0
+      ? `<p class="muted">Nenhum feriado ou evento registrado neste dia.</p>`
+      : evs.map(e =>
+          `<div style="margin-top:6px;">• <strong>${e.titulo}</strong> <span class="muted">(${e.tipo})</span>${e.descricao ? `<br/><span class="muted">${e.descricao}</span>` : ""}</div>`
+        ).join("");
+
+    box.innerHTML = `
+      <strong>Data selecionada: ${isoParaBr(iso)}</strong>
+      ${evsHtml}
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+      <h3>Criar Aviso Rápido nesta Data</h3>
+      <div class="grid-2">
+        <div>
+          <label for="calAvisoEscopo_${iso}">Destinatário</label>
+          <select id="calAvisoEscopo_${iso}">
+            <option value="geral">Geral (Todos os pais e professores)</option>
+            <option value="turma">Turma específica (somente pais da turma)</option>
+          </select>
+        </div>
+        <div>
+          <label for="calAvisoTurma_${iso}">Turma (se aplicável)</label>
+          <select id="calAvisoTurma_${iso}">${turmaOpts || "<option value=''>Sem turmas</option>"}</select>
+        </div>
+      </div>
+      <label for="calAvisoDesc_${iso}">Descrição do Aviso</label>
+      <textarea id="calAvisoDesc_${iso}" placeholder="Descreva o aviso para ${isoParaBr(iso)}..."></textarea>
+      <button type="button" class="full" onclick="salvarAvisoDoCalendario('${iso}')">Salvar Aviso para ${isoParaBr(iso)}</button>
+      <div id="msgCalAviso_${iso}" class="ok"></div>
+    `;
+  }
+
+  async function salvarAvisoDoCalendario(iso) {
+    const escopo = document.getElementById(`calAvisoEscopo_${iso}`).value;
+    const turmaId = escopo === "turma" ? (document.getElementById(`calAvisoTurma_${iso}`).value || null) : null;
+    const texto = document.getElementById(`calAvisoDesc_${iso}`).value.trim();
+    const msg = document.getElementById(`msgCalAviso_${iso}`);
+    msg.className = "ok";
+    msg.textContent = "";
+
+    if (!texto) {
+      msg.className = "err";
+      msg.textContent = "Descreva o aviso antes de salvar.";
       return;
     }
 
-    box.classList.remove("hidden");
-    box.innerHTML = `<strong>Eventos em ${isoParaBr(iso)}:</strong>` + evs.map(e =>
-      `<div style="margin-top:6px;">• <strong>${e.titulo}</strong> <span class="muted">(${e.tipo})</span>${e.descricao ? `<br/><span class="muted">${e.descricao}</span>` : ""}</div>`
-    ).join("");
+    const { error } = await supabaseClient.from("avisos").insert({
+      escola_id: perfilAtual.escola_id,
+      destinatario_tipo: escopo,
+      turma_id: turmaId,
+      titulo: `Aviso (${isoParaBr(iso)})`,
+      mensagem: texto,
+      periodo_tipo: "diario",
+      data_inicio: iso,
+      data_fim: iso,
+      publicado_por_cpf: perfilAtual.cpf
+    });
+
+    if (error) {
+      msg.className = "err";
+      msg.textContent = error.message;
+      return;
+    }
+
+    document.getElementById(`calAvisoDesc_${iso}`).value = "";
+    msg.textContent = "Aviso publicado e disponível no mural!";
+    await renderizarMuralCompartilhado("muralDiretorContainer");
   }
 
   /* ===================== 9. GERENCIAMENTO ESCOLAR ===================== */
