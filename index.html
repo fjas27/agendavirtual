@@ -318,6 +318,65 @@
     .cal-day-num { font-weight: 700; font-size: 0.82rem; }
     .cal-icons { margin-top: 3px; font-size: 0.78rem; line-height: 1.2; }
 
+
+    .aluno-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .aluno-item.status-verde {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .aluno-item.status-vermelho {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+    .aluno-item.status-amarelo {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #713f12;
+    }
+    .arvore-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .grupo-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-pill input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -564,6 +623,11 @@
           <div class="checkbox-row">
             <input type="checkbox" id="fichaPossuiRestricao" />
             <label for="fichaPossuiRestricao">Possui restrição alimentar ou médica</label>
+          </div>
+
+          <div class="list-item" style="background:#f8fafc;margin-top:12px;">
+            <h3>Emergência, Alergias, Restrição Alimentar e Autorizados</h3>
+            <div id="fichaResumoEmergenciaDetalhado"></div>
           </div>
 
           <label for="fichaDetalhesRestricao">Detalhes de Restrições / Alergias / Medicamentos</label>
@@ -833,30 +897,117 @@
       </div>
     </div>
 
-    <!-- ===================== PAINEL DO PROFESSOR (MANTIDO PARA PRÓXIMA ETAPA) ===================== -->
+    <!-- ===================== PAINEL DO PROFESSOR ===================== -->
     <div id="painelProfessor" class="hidden">
       <div class="card">
-        <h2>Agenda Diária da Turma</h2>
+        <h2>Agenda Diária — Seleção de Turma e Alunos</h2>
+        <p class="muted">🟢 Agenda preenchida hoje • 🔴 Pendente hoje • 🟡 Recado/aviso do responsável</p>
+
         <div class="grid-2">
           <div>
-            <label for="profSelTurma">Selecione a Turma</label>
-            <select id="profSelTurma" onchange="professorCarregarAlunos()"></select>
+            <label for="profSelTurma">Turma Vinculada ao Seu CPF</label>
+            <select id="profSelTurma" onchange="professorAoSelecionarTurma()"></select>
           </div>
           <div>
-            <label for="profDataAgenda">Data da Agenda</label>
-            <input id="profDataAgenda" type="date" onchange="atualizarVisibilidadeFruta()" />
+            <label>Data do Registro (Sempre Data Atual)</label>
+            <input id="profDataHojeBr" type="text" readonly style="background:#f1f5f9;font-weight:700;" />
           </div>
         </div>
-        <label for="profSelAluno">Aluno</label>
-        <select id="profSelAluno"></select>
-        <label for="profStatusDia">Status do Dia</label>
-        <select id="profStatusDia">
-          <option value="liberada">Liberada para os pais</option>
-          <option value="pendente">Pendente (rascunho)</option>
-          <option value="atencao">Atenção / Recado importante</option>
-        </select>
-        <label for="profObservacoes">Observações do Dia</label>
-        <textarea id="profObservacoes"></textarea>
+
+        <h3 style="margin-top:14px;">Alunos da Turma</h3>
+        <div id="profListaAlunosCards" class="muted">Selecione uma turma para listar os alunos.</div>
+      </div>
+
+      <div id="profBoxFormularioAluno" class="card hidden">
+        <div class="topbar">
+          <div>
+            <h2 id="profTituloAlunoSelecionado" style="margin:0;">Aluno</h2>
+            <div id="profStatusLeituraPai" class="muted" style="margin-top:4px;"></div>
+          </div>
+          <button type="button" class="secondary small" style="color:var(--err);" onclick="professorExcluirAgendaHoje()">
+            Excluir Agenda de Hoje
+          </button>
+        </div>
+
+        <div class="arvore-box">
+          <h3>Comportamento (marque apenas 1 opção por item)</h3>
+
+          <label>Alimentação</label>
+          <div class="grupo-checks">
+            <label class="check-pill"><input type="checkbox" name="chkAlim" value="Boa" onchange="marcarExclusivo('chkAlim', this)" /> Boa</label>
+            <label class="check-pill"><input type="checkbox" name="chkAlim" value="Regular" onchange="marcarExclusivo('chkAlim', this)" /> Regular</label>
+          </div>
+
+          <label>Repouso</label>
+          <div class="grupo-checks">
+            <label class="check-pill"><input type="checkbox" name="chkRep" value="Dormiu" onchange="marcarExclusivo('chkRep', this)" /> Dormiu</label>
+            <label class="check-pill"><input type="checkbox" name="chkRep" value="Não Dormiu" onchange="marcarExclusivo('chkRep', this)" /> Não Dormiu</label>
+          </div>
+
+          <label>Socialização</label>
+          <div class="grupo-checks">
+            <label class="check-pill"><input type="checkbox" name="chkSoc" value="Boa" onchange="marcarExclusivo('chkSoc', this)" /> Boa</label>
+            <label class="check-pill"><input type="checkbox" name="chkSoc" value="Regular" onchange="marcarExclusivo('chkSoc', this)" /> Regular</label>
+            <label class="check-pill"><input type="checkbox" name="chkSoc" value="Excelente" onchange="marcarExclusivo('chkSoc', this)" /> Excelente</label>
+          </div>
+        </div>
+
+        <div class="arvore-box">
+          <h3>Eventualmente (pode marcar mais de 1 opção)</h3>
+          <div class="grupo-checks">
+            <label class="check-pill"><input type="checkbox" name="chkEvent" value="Febre" /> Febre</label>
+            <label class="check-pill"><input type="checkbox" name="chkEvent" value="Vômito" /> Vômito</label>
+            <label class="check-pill"><input type="checkbox" name="chkEvent" value="Tombo" /> Tombo</label>
+            <label class="check-pill"><input type="checkbox" name="chkEvent" value="Dor" /> Dor</label>
+            <label class="check-pill"><input type="checkbox" name="chkEvent" value="Diarreia" /> Diarreia</label>
+            <label class="check-pill"><input type="checkbox" name="chkEvent" value="Mordida" /> Mordida</label>
+            <label class="check-pill"><input type="checkbox" name="chkEvent" value="Tosse" /> Tosse</label>
+            <label class="check-pill"><input type="checkbox" name="chkEvent" id="chkEventOutro" value="Outro" onchange="toggleEventOutro()" /> Outro</label>
+          </div>
+          <div id="boxEventOutro" class="hidden" style="margin-top:8px;">
+            <label for="profEventOutroTexto">Descreva o evento ("Outro")</label>
+            <input id="profEventOutroTexto" placeholder="Descreva o ocorrido..." />
+          </div>
+        </div>
+
+        <div class="arvore-box">
+          <h3>Medicamentos</h3>
+          <div class="grid-2">
+            <div>
+              <label for="profSelMedicamento">Medicamentos Pediátricos Comuns</label>
+              <select id="profSelMedicamento" onchange="toggleMedOutro()">
+                <option value="">-- Nenhum medicamento aplicado --</option>
+                <option value="Dipirona Infantil">Dipirona Infantil</option>
+                <option value="Paracetamol Infantil">Paracetamol Infantil</option>
+                <option value="Ibuprofeno Infantil">Ibuprofeno Infantil</option>
+                <option value="Simeticona">Simeticona</option>
+                <option value="Soro Fisiológico Nasal">Soro Fisiológico Nasal</option>
+                <option value="Pomada Para Assaduras">Pomada Para Assaduras</option>
+                <option value="Antitérmico / Analgésico Prescrito">Antitérmico / Analgésico Prescrito</option>
+                <option value="OUTRO">Outro (descrever abaixo)</option>
+              </select>
+            </div>
+            <div>
+              <label for="profDoseMedicamento">Dose do Medicamento</label>
+              <input id="profDoseMedicamento" placeholder="Ex: 15 gotas ou 5 ml" />
+            </div>
+          </div>
+          <div id="boxMedOutro" class="hidden" style="margin-top:8px;">
+            <label for="profMedOutroTexto">Descreva o Medicamento</label>
+            <input id="profMedOutroTexto" placeholder="Nome do medicamento..." />
+          </div>
+        </div>
+
+        <div class="arvore-box">
+          <h3>Rotina e Ocorrências (pode marcar mais de 1 opção)</h3>
+          <div class="grupo-checks">
+            <label class="check-pill"><input type="checkbox" name="chkRotina" value="Tarefa realizada" /> Tarefa realizada</label>
+            <label class="check-pill"><input type="checkbox" name="chkRotina" value="Falta de material" /> Falta de material</label>
+            <label class="check-pill"><input type="checkbox" name="chkRotina" value="Atraso" /> Atraso</label>
+            <label class="check-pill"><input type="checkbox" name="chkRotina" value="Fardamento incompleto" /> Fardamento incompleto</label>
+          </div>
+        </div>
+
         <div id="blocoFrutaSegunda" class="hidden">
           <div class="checkbox-row">
             <input type="checkbox" id="chkFrutaSegunda" onchange="toggleCampoFruta()" />
@@ -867,32 +1018,214 @@
             <input id="profFrutaSolicitada" placeholder="Ex: Banana, Maçã ou Uva" />
           </div>
         </div>
-        <p id="avisoDiaFruta" class="muted"></p>
-        <button type="button" class="full" onclick="professorSalvarAgenda()">Salvar Agenda do Aluno</button>
+
+        <label for="profObservacoes">Acontecimentos do Dia / Observações Adicionais</label>
+        <textarea id="profObservacoes" placeholder="Descreva algo que não esteja nas opções ou algum acontecimento do dia..."></textarea>
+
+        <button type="button" class="full" onclick="professorSalvarAgenda()">Liberar / Salvar Agenda Diária</button>
         <div id="msgProfAgenda" class="ok"></div>
       </div>
+
       <div class="card">
         <h3>Mural de Avisos e Eventos</h3>
         <div id="muralProfessorContainer"></div>
       </div>
     </div>
 
-    <!-- ===================== PAINEL DO PAI (MANTIDO PARA PRÓXIMA ETAPA) ===================== -->
+    <!-- ===================== PAINEL DO PAI ===================== -->
     <div id="painelPai" class="hidden">
       <div class="card">
         <h2>Meus Filhos</h2>
+        <p class="muted">Selecione um filho para acessar Cadastro Aluno, Agenda Aluno e Avisos e Comunicados.</p>
         <div id="listaFilhosPai">Carregando...</div>
       </div>
-      <div id="cardDetalheAgendaPai" class="card hidden">
-        <h2 id="tituloDetalheFilho">Agenda do Dia</h2>
-        <div id="conteudoDetalheAgenda"></div>
-        <button id="btnConfirmarLeitura" type="button" class="full hidden" onclick="paiConfirmarLeitura()">
-          Confirmar Leitura da Agenda
-        </button>
-      </div>
-      <div class="card">
-        <h3>Mural de Avisos e Eventos</h3>
-        <div id="muralPaiContainer"></div>
+
+      <div id="paiMenuFilhoSelecionado" class="card hidden">
+        <div class="topbar">
+          <div>
+            <h2 id="paiNomeFilhoAtivo" style="margin:0;">Filho</h2>
+            <div id="paiInfoBasicaFilho" class="muted"></div>
+          </div>
+        </div>
+
+        <div class="tabs" style="margin-top:12px;">
+          <button type="button" class="tab-btn active" onclick="paiAbrirAba('paiAbaAgenda', this)">Agenda Aluno</button>
+          <button type="button" class="tab-btn" onclick="paiAbrirAba('paiAbaCadastro', this)">Cadastro Aluno</button>
+          <button type="button" class="tab-btn" onclick="paiAbrirAba('paiAbaAvisos', this)">Avisos e Comunicados</button>
+        </div>
+
+        <div id="paiAbaAgenda">
+          <div id="conteudoDetalheAgenda"></div>
+          <div id="statusLeituraPaiConfirmada" class="ok" style="margin-top:8px;"></div>
+
+          <div class="arvore-box" style="margin-top:14px;">
+            <h3>Comunicação Diária com o Professor (Somente Hoje — Não Excluível)</h3>
+            <p class="muted">Informe algo que aconteceu durante a noite (febre, sono, recado, esquecimento do dia anterior). O professor apenas visualiza na lista de notificações do aluno.</p>
+            <label for="paiInteracaoTexto">Anotação / Recado de Hoje para o Professor</label>
+            <textarea id="paiInteracaoTexto" placeholder="Ex: Teve febre leve às 2h da manhã, mas acordou bem. Esqueceu a garrafinha ontem..."></textarea>
+            <button type="button" class="full" onclick="paiSalvarRecadoDiarioAgenda()">Registrar Recado de Hoje</button>
+            <div id="msgPaiInteracaoAgenda" class="ok"></div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <h3>Histórico de Recados Enviados por Você</h3>
+            <div id="paiHistoricoRecadosDiarios">Carregando...</div>
+          </div>
+        </div>
+
+        <div id="paiAbaCadastro" class="hidden">
+          <h3>Dados Cadastrados pela Diretoria</h3>
+          <div class="grid-2">
+            <div>
+              <label>Nome do Aluno</label>
+              <input id="paiCadNomeAluno" readonly style="background:#f1f5f9;" />
+            </div>
+            <div>
+              <label>Data de Nascimento</label>
+              <input id="paiCadNascAluno" readonly style="background:#f1f5f9;" />
+            </div>
+          </div>
+
+          <h3 style="margin-top:14px;">Endereço (Informe o CEP primeiro)</h3>
+          <div class="grid-3">
+            <div>
+              <label for="paiCadCep">CEP</label>
+              <div style="display:flex;gap:6px;">
+                <input id="paiCadCep" placeholder="00000-000" inputmode="numeric" maxlength="9" oninput="aplicarMascaraCep(this)" />
+                <button type="button" class="secondary small" onclick="buscarCepViaCep()">Buscar CEP</button>
+              </div>
+            </div>
+            <div>
+              <label for="paiCadRua">Rua</label>
+              <input id="paiCadRua" placeholder="Rua / Logradouro" />
+            </div>
+            <div>
+              <label for="paiCadNumero">Número</label>
+              <input id="paiCadNumero" placeholder="Nº" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="paiCadComplemento">Complemento</label>
+              <input id="paiCadComplemento" placeholder="Apto, bloco, casa..." />
+            </div>
+            <div>
+              <label for="paiCadBairro">Bairro</label>
+              <input id="paiCadBairro" placeholder="Bairro" />
+            </div>
+            <div>
+              <label for="paiCadCidade">Cidade / UF</label>
+              <div style="display:flex;gap:6px;">
+                <input id="paiCadCidade" placeholder="Cidade" />
+                <input id="paiCadEstado" placeholder="UF" maxlength="2" style="max-width:65px;" />
+              </div>
+            </div>
+          </div>
+
+          <h3 style="margin-top:14px;">Responsáveis e Contato</h3>
+          <div class="grid-2">
+            <div>
+              <label for="paiCadNomePai">Nome do Pai</label>
+              <input id="paiCadNomePai" oninput="formatarCapitalizacaoInput(this)" />
+              <label for="paiCadTelPai">Telefone do Pai</label>
+              <input id="paiCadTelPai" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+            </div>
+            <div>
+              <label for="paiCadNomeMae">Nome da Mãe</label>
+              <input id="paiCadNomeMae" oninput="formatarCapitalizacaoInput(this)" />
+              <label for="paiCadTelMae">Telefone da Mãe</label>
+              <input id="paiCadTelMae" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+            </div>
+          </div>
+          <label for="paiCadEmail">E-mail dos Responsáveis</label>
+          <input id="paiCadEmail" type="email" placeholder="email@exemplo.com" />
+
+          <div class="arvore-box">
+            <h3>Emergência — Na ausência dos pais ou responsáveis, avisar a:</h3>
+            <div class="grid-2">
+              <div>
+                <label for="paiEmerg1Nome">Contato de Emergência 1 — Nome</label>
+                <input id="paiEmerg1Nome" placeholder="Nome completo" oninput="formatarCapitalizacaoInput(this)" />
+              </div>
+              <div>
+                <label for="paiEmerg1Tel">Contato de Emergência 1 — Telefone</label>
+                <input id="paiEmerg1Tel" placeholder="(21) 99999-9999" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label for="paiEmerg2Nome">Contato de Emergência 2 — Nome</label>
+                <input id="paiEmerg2Nome" placeholder="Nome completo" oninput="formatarCapitalizacaoInput(this)" />
+              </div>
+              <div>
+                <label for="paiEmerg2Tel">Contato de Emergência 2 — Telefone</label>
+                <input id="paiEmerg2Tel" placeholder="(21) 99999-9999" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+              </div>
+            </div>
+
+            <label for="paiPossuiAlergia">Possui alergia?</label>
+            <select id="paiPossuiAlergia" onchange="toggleCampoCondicional('paiPossuiAlergia', 'boxPaiDescAlergia')">
+              <option value="nao">Não</option>
+              <option value="sim">Sim</option>
+            </select>
+            <div id="boxPaiDescAlergia" class="hidden">
+              <label for="paiDescAlergia">Descreva a alergia</label>
+              <input id="paiDescAlergia" placeholder="Ex: Dipirona, poeira, picada de inseto..." />
+            </div>
+
+            <label for="paiPossuiRestricaoAlim">Restrição alimentar?</label>
+            <select id="paiPossuiRestricaoAlim" onchange="toggleCampoCondicional('paiPossuiRestricaoAlim', 'boxPaiDescRestricaoAlim')">
+              <option value="nao">Não</option>
+              <option value="sim">Sim</option>
+            </select>
+            <div id="boxPaiDescRestricaoAlim" class="hidden">
+              <label for="paiDescRestricaoAlim">Descreva a restrição alimentar</label>
+              <input id="paiDescRestricaoAlim" placeholder="Ex: Intolerância à lactose, glúten, amendoim..." />
+            </div>
+          </div>
+
+          <div class="arvore-box">
+            <h3>Pessoas autorizadas a me buscar:</h3>
+            <div class="grid-2">
+              <div>
+                <label for="paiAut1Nome">Pessoa Autorizada 1 — Nome</label>
+                <input id="paiAut1Nome" placeholder="Nome completo" oninput="formatarCapitalizacaoInput(this)" />
+              </div>
+              <div>
+                <label for="paiAut1Cpf">Pessoa Autorizada 1 — CPF</label>
+                <input id="paiAut1Cpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" oninput="aplicarMascaraCpf(this)" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label for="paiAut2Nome">Pessoa Autorizada 2 — Nome</label>
+                <input id="paiAut2Nome" placeholder="Nome completo" oninput="formatarCapitalizacaoInput(this)" />
+              </div>
+              <div>
+                <label for="paiAut2Cpf">Pessoa Autorizada 2 — CPF</label>
+                <input id="paiAut2Cpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" oninput="aplicarMascaraCpf(this)" />
+              </div>
+            </div>
+          </div>
+
+          <label for="paiObsCadastro">Observação</label>
+          <textarea id="paiObsCadastro" placeholder="Descreva uma observação importante sobre o cadastro ou cuidados do aluno..."></textarea>
+
+          <button type="button" class="full" onclick="paiSalvarCadastroAluno()">Salvar Dados do Aluno</button>
+          <div id="msgPaiCadastro" class="ok"></div>
+        </div>
+
+        <div id="paiAbaAvisos" class="hidden">
+          <h3>Enviar Comunicado / Recado para a Escola</h3>
+          <label for="paiRecadoTexto">Mensagem / Recado</label>
+          <textarea id="paiRecadoTexto" placeholder="Ex: Hoje o aluno precisará sair mais cedo ou trouxe medicamento..."></textarea>
+          <button type="button" class="full" onclick="paiEnviarRecadoEscola()">Enviar Comunicado</button>
+          <div id="msgPaiRecado" class="ok"></div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+          <h3>Mural de Avisos e Comunicados</h3>
+          <div id="muralPaiContainer"></div>
+        </div>
       </div>
     </div>
 
@@ -1639,9 +1972,21 @@
     document.getElementById("fichaPediatraTel").value = formatarTelefoneTexto(aluno.telefone_pediatra || "");
     document.getElementById("fichaWaPediatra").innerHTML = linkWhatsAppHtml(aluno.telefone_pediatra, "Pediatra");
 
-    document.getElementById("fichaPossuiRestricao").checked = Boolean(aluno.possui_restricao);
-    document.getElementById("fichaDetalhesRestricao").value = aluno.detalhes_restricao || aluno.alergias || "";
+    document.getElementById("fichaPossuiRestricao").checked = Boolean(aluno.possui_restricao || aluno.possui_alergia || aluno.possui_restricao_alimentar);
+    document.getElementById("fichaDetalhesRestricao").value = aluno.detalhes_restricao || aluno.alergias || aluno.observacao_cadastro || "";
     document.getElementById("msgFichaAluno").textContent = "";
+
+    document.getElementById("fichaResumoEmergenciaDetalhado").innerHTML = `
+      <p><strong>Endereço:</strong> ${[aluno.rua, aluno.numero_endereco, aluno.complemento_endereco, aluno.bairro, aluno.cidade, aluno.estado, aluno.cep ? `CEP ${formatarCepTexto(aluno.cep)}` : null].filter(Boolean).join(", ") || aluno.endereco || "-"}</p>
+      <p><strong>E-mail Responsáveis:</strong> ${aluno.email_responsavel || "-"}</p>
+      <p><strong>Emergência 1 (Avisar):</strong> ${aluno.emerg_contato1_nome || "-"} ${aluno.emerg_contato1_tel ? `• ${linkWhatsAppHtml(aluno.emerg_contato1_tel, "Emerg. 1")}` : ""}</p>
+      <p><strong>Emergência 2 (Avisar):</strong> ${aluno.emerg_contato2_nome || "-"} ${aluno.emerg_contato2_tel ? `• ${linkWhatsAppHtml(aluno.emerg_contato2_tel, "Emerg. 2")}` : ""}</p>
+      <p><strong>Possui Alergia:</strong> ${aluno.possui_alergia ? `Sim — ${aluno.detalhes_alergia || ""}` : "Não"}</p>
+      <p><strong>Restrição Alimentar:</strong> ${aluno.possui_restricao_alimentar ? `Sim — ${aluno.detalhes_restricao_alimentar || ""}` : "Não"}</p>
+      <p><strong>Autorizado 1 a Buscar:</strong> ${aluno.autorizado1_nome || "-"} (CPF: ${aluno.autorizado1_cpf ? formatarCpfTexto(aluno.autorizado1_cpf) : "-"})</p>
+      <p><strong>Autorizado 2 a Buscar:</strong> ${aluno.autorizado2_nome || "-"} (CPF: ${aluno.autorizado2_cpf ? formatarCpfTexto(aluno.autorizado2_cpf) : "-"})</p>
+      <p><strong>Observação do Cadastro:</strong> ${aluno.observacao_cadastro || "-"}</p>
+    `;
   }
 
   async function salvarFichaCompletaAluno() {
@@ -2461,18 +2806,45 @@
     `).join("");
   }
 
-  /* ===================== PROFESSOR & PAI (MANTIDOS) ===================== */
+  /* ===================== PROFESSOR COMPLETO ===================== */
+  let profAlunosTurma = [];
+  let profAgendasHojeMap = {};
+  let profAvisosPaisSet = new Set();
+  let profAlunoSelecionadoObj = null;
+  let profAgendaAtualHojeObj = null;
+
+  function marcarExclusivo(groupName, elClicado) {
+    document.querySelectorAll(`input[name="${groupName}"]`).forEach(cb => {
+      if (cb !== elClicado) cb.checked = false;
+    });
+  }
+
+  function obterMarcadoExclusivo(groupName) {
+    const el = document.querySelector(`input[name="${groupName}"]:checked`);
+    return el ? el.value : null;
+  }
+
+  function obterMarcadosMultiplos(groupName) {
+    return Array.from(document.querySelectorAll(`input[name="${groupName}"]:checked`)).map(cb => cb.value);
+  }
+
+  function toggleEventOutro() {
+    const marcado = document.getElementById("chkEventOutro")?.checked;
+    document.getElementById("boxEventOutro").classList.toggle("hidden", !marcado);
+  }
+
+  function toggleMedOutro() {
+    const val = document.getElementById("profSelMedicamento")?.value;
+    document.getElementById("boxMedOutro").classList.toggle("hidden", val !== "OUTRO");
+  }
+
   function atualizarVisibilidadeFruta() {
-    const dataStr = document.getElementById("profDataAgenda").value || hojeISO();
+    const dataStr = hojeISO();
     const [y, m, d] = dataStr.split("-").map(Number);
     const dow = new Date(y, m - 1, d).getDay();
     const ehQuintaOuSexta = (dow === 4 || dow === 5);
 
     document.getElementById("blocoFrutaSegunda").classList.toggle("hidden", !ehQuintaOuSexta);
-    document.getElementById("avisoDiaFruta").textContent = ehQuintaOuSexta
-      ? "Quinta/Sexta: você pode marcar a opção de solicitar fruta para segunda-feira."
-      : "A opção de solicitar fruta para segunda-feira aparece automaticamente às quintas e sextas-feiras.";
-
     if (!ehQuintaOuSexta) {
       document.getElementById("chkFrutaSegunda").checked = false;
       document.getElementById("campoNomeFruta").classList.add("hidden");
@@ -2485,6 +2857,9 @@
   }
 
   async function professorCarregarTurmas() {
+    const hoje = hojeISO();
+    document.getElementById("profDataHojeBr").value = isoParaBr(hoje);
+
     const sel = document.getElementById("profSelTurma");
     const { data, error } = await supabaseClient
       .from("turma_professores")
@@ -2493,43 +2868,246 @@
 
     if (error || !data || data.length === 0) {
       sel.innerHTML = "<option value=''>Nenhuma turma vinculada</option>";
+      document.getElementById("profListaAlunosCards").innerHTML = "<p class='muted'>Nenhuma turma vinculada ao seu CPF.</p>";
       return;
     }
 
     sel.innerHTML = data.map(row =>
       `<option value="${row.turma_id}">${row.turmas?.nome || "Turma"} (${row.turmas?.ano_letivo || 2027})</option>`
     ).join("");
-    await professorCarregarAlunos();
+
+    await professorAoSelecionarTurma();
   }
 
-  async function professorCarregarAlunos() {
+  async function professorAoSelecionarTurma() {
     const turmaId = document.getElementById("profSelTurma").value;
-    const selAluno = document.getElementById("profSelAluno");
-    if (!turmaId) return;
+    const listaEl = document.getElementById("profListaAlunosCards");
+    document.getElementById("profBoxFormularioAluno").classList.add("hidden");
+    profAlunoSelecionadoObj = null;
 
-    const { data } = await supabaseClient
-      .from("alunos")
-      .select("id, nome")
-      .eq("turma_id", turmaId)
-      .order("nome", { ascending: true });
+    if (!turmaId) {
+      listaEl.innerHTML = "<p class='muted'>Selecione uma turma.</p>";
+      return;
+    }
 
-    selAluno.innerHTML = (data || []).map(a => `<option value="${a.id}">${a.nome}</option>`).join("");
+    const hoje = hojeISO();
+    const [{ data: alunos }, { data: agendasHoje }, { data: avisosPais }] = await Promise.all([
+      supabaseClient.from("alunos").select("*").eq("turma_id", turmaId).order("nome", { ascending: true }),
+      supabaseClient.from("agenda_diaria").select("*").eq("turma_id", turmaId).eq("data_referencia", hoje),
+      supabaseClient.from("avisos").select("*").eq("turma_id", turmaId).eq("origem_responsavel", true).order("criado_em", { ascending: false })
+    ]);
+
+    profAlunosTurma = (alunos || []).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    profAgendasHojeMap = {};
+    (agendasHoje || []).forEach(ag => { profAgendasHojeMap[ag.aluno_id] = ag; });
+
+    window.profAvisosPorAlunoMap = {};
+    (avisosPais || []).forEach(av => {
+      if (!av.aluno_id) return;
+      if (!window.profAvisosPorAlunoMap[av.aluno_id]) window.profAvisosPorAlunoMap[av.aluno_id] = [];
+      window.profAvisosPorAlunoMap[av.aluno_id].push(av);
+    });
+
+    if (profAlunosTurma.length === 0) {
+      listaEl.innerHTML = "<p class='muted'>Nenhum aluno matriculado nesta turma.</p>";
+      return;
+    }
+
+    listaEl.innerHTML = profAlunosTurma.map(al => {
+      const listaAv = window.profAvisosPorAlunoMap[al.id] || [];
+      const qtdNaoLidos = listaAv.filter(x => !x.lido).length;
+      const qtdTotal = listaAv.length;
+      const temAvisoPai = qtdTotal > 0;
+      const temAgendaHoje = Boolean(profAgendasHojeMap[al.id]);
+
+      let corClasse = "status-vermelho";
+      let rotulo = "Pendente hoje";
+      if (temAvisoPai) {
+        corClasse = "status-amarelo";
+        rotulo = qtdNaoLidos > 0
+          ? `${qtdNaoLidos} nova(s) notificação(ões) do responsável`
+          : `${qtdTotal} recado(s) do responsável`;
+      } else if (temAgendaHoje) {
+        corClasse = "status-verde";
+        rotulo = "Agenda preenchida hoje";
+      }
+
+      return `
+        <div class="aluno-item ${corClasse}" onclick="professorSelecionarAluno('${al.id}')">
+          <div><strong>${al.nome}</strong> <span class="muted">(Mat. ${al.matricula || "-"})</span></div>
+          <span class="badge">${rotulo}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function limparArvoreProfessor() {
+    document.querySelectorAll('#profBoxFormularioAluno input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+    document.getElementById("profEventOutroTexto").value = "";
+    document.getElementById("boxEventOutro").classList.add("hidden");
+    document.getElementById("profSelMedicamento").value = "";
+    document.getElementById("profDoseMedicamento").value = "";
+    document.getElementById("profMedOutroTexto").value = "";
+    document.getElementById("boxMedOutro").classList.add("hidden");
+    document.getElementById("profObservacoes").value = "";
+    document.getElementById("profFrutaSolicitada").value = "";
+    document.getElementById("campoNomeFruta").classList.add("hidden");
+    document.getElementById("msgProfAgenda").textContent = "";
+  }
+
+  async function professorSelecionarAluno(alunoId) {
+    const aluno = profAlunosTurma.find(a => a.id === alunoId);
+    if (!aluno) return;
+
+    profAlunoSelecionadoObj = aluno;
+    limparArvoreProfessor();
+
+    const box = document.getElementById("profBoxFormularioAluno");
+    box.classList.remove("hidden");
+    document.getElementById("profTituloAlunoSelecionado").textContent = `Agenda Diária — ${aluno.nome}`;
+
+    const agHoje = profAgendasHojeMap[aluno.id] || null;
+    profAgendaAtualHojeObj = agHoje;
+
+    const statusEl = document.getElementById("profStatusLeituraPai");
+    if (!agHoje) {
+      statusEl.textContent = "Ainda não há agenda liberada para hoje.";
+      return;
+    }
+
+    if (agHoje.lido_pelo_responsavel || agHoje.status_dia === "lida") {
+      statusEl.innerHTML = `<span class="ok">✓ Agenda aberta e lida pelo responsável${agHoje.lido_em ? ` em ${new Date(agHoje.lido_em).toLocaleString("pt-BR")}` : ""}.</span>`;
+    } else {
+      statusEl.innerHTML = `<span class="muted">⏳ Status: Aguardando leitura do responsável.</span>`;
+    }
+
+    if (agHoje.comportamento_alimentacao) {
+      const cb = document.querySelector(`input[name="chkAlim"][value="${agHoje.comportamento_alimentacao}"]`);
+      if (cb) cb.checked = true;
+    }
+    if (agHoje.comportamento_repouso) {
+      const cb = document.querySelector(`input[name="chkRep"][value="${agHoje.comportamento_repouso}"]`);
+      if (cb) cb.checked = true;
+    }
+    if (agHoje.comportamento_socializacao) {
+      const cb = document.querySelector(`input[name="chkSoc"][value="${agHoje.comportamento_socializacao}"]`);
+      if (cb) cb.checked = true;
+    }
+
+    (agHoje.eventualidades || []).forEach(ev => {
+      const cb = document.querySelector(`input[name="chkEvent"][value="${ev}"]`);
+      if (cb) cb.checked = true;
+    });
+    if (agHoje.eventualidade_outro) {
+      document.getElementById("chkEventOutro").checked = true;
+      toggleEventOutro();
+      document.getElementById("profEventOutroTexto").value = agHoje.eventualidade_outro;
+    }
+
+    if (agHoje.medicamento_nome) {
+      const selMed = document.getElementById("profSelMedicamento");
+      const temOpcao = Array.from(selMed.options).some(o => o.value === agHoje.medicamento_nome);
+      if (temOpcao) {
+        selMed.value = agHoje.medicamento_nome;
+      } else {
+        selMed.value = "OUTRO";
+        toggleMedOutro();
+        document.getElementById("profMedOutroTexto").value = agHoje.medicamento_nome;
+      }
+      document.getElementById("profDoseMedicamento").value = agHoje.medicamento_dose || "";
+    }
+
+    (agHoje.ocorrencias_rotina || []).forEach(rot => {
+      const cb = document.querySelector(`input[name="chkRotina"][value="${rot}"]`);
+      if (cb) cb.checked = true;
+    });
+
+    document.getElementById("profObservacoes").value = agHoje.observacoes || "";
+
+    if (agHoje.pedir_fruta_segunda) {
+      document.getElementById("chkFrutaSegunda").checked = true;
+      toggleCampoFruta();
+      document.getElementById("profFrutaSolicitada").value = agHoje.fruta_solicitada || "";
+    }
+
+    const avisosAluno = (window.profAvisosPorAlunoMap && window.profAvisosPorAlunoMap[aluno.id]) || [];
+    let painelRecados = document.getElementById("profPainelRecadosResponsavel");
+    if (!painelRecados) {
+      painelRecados = document.createElement("div");
+      painelRecados.id = "profPainelRecadosResponsavel";
+      painelRecados.className = "arvore-box";
+      box.insertBefore(painelRecados, box.firstChild.nextSibling);
+    }
+
+    if (avisosAluno.length === 0) {
+      painelRecados.innerHTML = "<h3>Recados / Notificações do Responsável</h3><p class='muted'>Nenhum recado enviado pelo responsável para este aluno.</p>";
+    } else {
+      painelRecados.innerHTML = `<h3>Recados / Notificações do Responsável (${avisosAluno.length})</h3>` + avisosAluno.map(av => `
+        <div class="list-item" style="background:#fffbeb;border-color:#f59e0b;">
+          <div><strong>${isoParaBr(av.data_inicio)}</strong> • ${av.lido ? "<span class='ok'>✓ Visualizado/Lido pelo professor</span>" : "<span class='err'>● Marcando como lido...</span>"}</div>
+          <p style="margin-top:6px;">${av.mensagem}</p>
+        </div>
+      `).join("");
+
+      for (const av of avisosAluno) {
+        if (!av.lido) {
+          await supabaseClient.rpc("professor_marcar_aviso_pai_lido", {
+            p_professor_cpf: perfilAtual.cpf,
+            p_aviso_id: av.id
+          });
+          av.lido = true;
+        }
+      }
+      await professorAoSelecionarTurma();
+      document.getElementById("profBoxFormularioAluno").classList.remove("hidden");
+    }
   }
 
   async function professorSalvarAgenda() {
-    const alunoId = document.getElementById("profSelAluno").value;
-    const dataRef = document.getElementById("profDataAgenda").value || hojeISO();
-    const statusDia = document.getElementById("profStatusDia").value;
-    const obs = document.getElementById("profObservacoes").value.trim();
-    const pedirFruta = document.getElementById("chkFrutaSegunda").checked;
-    const fruta = document.getElementById("profFrutaSolicitada").value.trim() || null;
+    if (!profAlunoSelecionadoObj) return;
+    const hoje = hojeISO();
     const msg = document.getElementById("msgProfAgenda");
+    msg.className = "ok";
+    msg.textContent = "";
 
-    const { error } = await supabaseClient.rpc("professor_salvar_agenda", {
+    const alim = obterMarcadoExclusivo("chkAlim");
+    const rep = obterMarcadoExclusivo("chkRep");
+    const soc = obterMarcadoExclusivo("chkSoc");
+    const evs = obterMarcadosMultiplos("chkEvent");
+    const outroEv = document.getElementById("chkEventOutro").checked
+      ? document.getElementById("profEventOutroTexto").value.trim()
+      : null;
+
+    let medNome = document.getElementById("profSelMedicamento").value;
+    if (medNome === "OUTRO") {
+      medNome = document.getElementById("profMedOutroTexto").value.trim();
+    }
+    const medDose = document.getElementById("profDoseMedicamento").value.trim() || null;
+    const rotinas = obterMarcadosMultiplos("chkRotina");
+    const obs = document.getElementById("profObservacoes").value.trim() || null;
+
+    const pedirFruta = document.getElementById("chkFrutaSegunda").checked;
+    const fruta = pedirFruta ? document.getElementById("profFrutaSolicitada").value.trim() : null;
+
+    if (pedirFruta && !fruta) {
+      msg.className = "err";
+      msg.textContent = "Informe qual fruta o aluno deve levar na segunda-feira.";
+      return;
+    }
+
+    const { error } = await supabaseClient.rpc("professor_salvar_agenda_v2", {
       p_professor_cpf: perfilAtual.cpf,
-      p_aluno_id: alunoId,
-      p_data_referencia: dataRef,
-      p_status_dia: statusDia,
+      p_aluno_id: profAlunoSelecionadoObj.id,
+      p_data_referencia: hoje,
+      p_status_dia: "aguardando_leitura",
+      p_alimentacao: alim,
+      p_repouso: rep,
+      p_socializacao: soc,
+      p_eventualidades: evs,
+      p_eventualidade_outro: outroEv,
+      p_medicamento_nome: medNome || null,
+      p_medicamento_dose: medDose,
+      p_ocorrencias_rotina: rotinas,
       p_observacoes: obs,
       p_pedir_fruta_segunda: pedirFruta,
       p_fruta_solicitada: fruta
@@ -2540,57 +3118,449 @@
       msg.textContent = error.message;
       return;
     }
-    msg.className = "ok";
-    msg.textContent = "Agenda salva com sucesso!";
+
+    msg.textContent = "Agenda salva e liberada (Aguardando leitura do responsável)!";
+    await professorAoSelecionarTurma();
+    await professorSelecionarAluno(profAlunoSelecionadoObj.id);
+  }
+
+  async function professorExcluirAgendaHoje() {
+    if (!profAlunoSelecionadoObj || !profAgendaAtualHojeObj) return;
+    if (profAgendaAtualHojeObj.data_referencia !== hojeISO()) {
+      alert("Só é permitido excluir agenda do dia atual.");
+      return;
+    }
+    if (!confirm("Deseja excluir o registro de agenda de hoje deste aluno?")) return;
+
+    const { error } = await supabaseClient.rpc("professor_excluir_agenda_hoje", {
+      p_professor_cpf: perfilAtual.cpf,
+      p_agenda_id: profAgendaAtualHojeObj.id
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    await professorAoSelecionarTurma();
+  }
+
+  /* ===================== PAI / RESPONSÁVEL COMPLETO ===================== */
+  let paiFilhosLista = [];
+  let paiFilhoAtivo = null;
+
+  function formatarCepTexto(v) {
+    const d = limparDigitos(v).slice(0, 8);
+    if (d.length <= 5) return d;
+    return `${d.slice(0,5)}-${d.slice(5)}`;
+  }
+
+  function aplicarMascaraCep(el) {
+    el.value = formatarCepTexto(el.value);
+  }
+
+  async function buscarCepViaCep() {
+    const cepLimpo = limparDigitos(document.getElementById("paiCadCep").value).slice(0, 8);
+    const msg = document.getElementById("msgPaiCadastro");
+    if (cepLimpo.length !== 8) {
+      msg.className = "err";
+      msg.textContent = "Informe um CEP válido com 8 dígitos.";
+      return;
+    }
+
+    try {
+      const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+      const dados = await resp.json();
+      if (dados.erro) {
+        msg.className = "err";
+        msg.textContent = "CEP não encontrado.";
+        return;
+      }
+      document.getElementById("paiCadRua").value = dados.logradouro || "";
+      document.getElementById("paiCadBairro").value = dados.bairro || "";
+      document.getElementById("paiCadCidade").value = dados.localidade || "";
+      document.getElementById("paiCadEstado").value = dados.uf || "";
+      document.getElementById("paiCadNumero").focus();
+      msg.className = "ok";
+      msg.textContent = "Endereço preenchido pelo CEP! Agora informe Número e Complemento.";
+    } catch (e) {
+      msg.className = "err";
+      msg.textContent = "Falha ao consultar o CEP.";
+    }
   }
 
   async function paiCarregarFilhos() {
     const container = document.getElementById("listaFilhosPai");
-    const { data, error } = await supabaseClient.rpc("listar_filhos_responsavel", { p_cpf: perfilAtual.cpf });
+    const cpfLimpo = limparDigitos(perfilAtual.cpf);
+
+    const { data, error } = await supabaseClient
+      .from("alunos")
+      .select("*, turmas(id, nome)")
+      .or(`cpf_pai.eq.${cpfLimpo},cpf_mae.eq.${cpfLimpo}`)
+      .order("nome", { ascending: true });
+
     if (error) {
-      container.innerHTML = `<div class="err">${error.message}</div>`;
+      container.innerHTML = `<div class="err">Erro ao carregar filhos: ${error.message}</div>`;
       return;
     }
-    container.innerHTML = (data || []).map(f => `
-      <div class="filho-card ${f.possui_pendencia ? "com-pendencia" : ""}" onclick="paiAbrirAgenda('${f.aluno_id}', '${f.nome_aluno.replace(/'/g, "\\'")}')">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong>${f.nome_aluno}</strong>
-          <span class="badge">${f.nome_turma || "Sem turma"}</span>
+
+    paiFilhosLista = data || [];
+    if (paiFilhosLista.length === 0) {
+      container.innerHTML = "<p class='muted'>Nenhum filho vinculado a este CPF.</p>";
+      return;
+    }
+
+    container.innerHTML = paiFilhosLista.map(f => `
+      <div class="filho-card" onclick="paiSelecionarFilho('${f.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong>${f.nome}</strong>
+          <span class="badge">${f.turmas?.nome || "Sem turma"}</span>
         </div>
-        ${f.tem_fruta_segunda ? `<div class="alerta-fruta">🍎 Levar fruta na segunda-feira: ${f.fruta_solicitada}</div>` : ""}
+        <div class="muted" style="margin-top:4px;">Matrícula: ${f.matricula || "-"} • Nascimento: ${isoParaBr(f.data_nascimento)}</div>
+      </div>
+    `).join("");
+
+    if (!paiFilhoAtivo && paiFilhosLista.length > 0) {
+      await paiSelecionarFilho(paiFilhosLista[0].id);
+    }
+  }
+
+  function paiAbrirAba(abaId, btnEl) {
+    ["paiAbaAgenda", "paiAbaCadastro", "paiAbaAvisos"].forEach(id => {
+      document.getElementById(id).classList.toggle("hidden", id !== abaId);
+    });
+    document.querySelectorAll("#paiMenuFilhoSelecionado .tab-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+  }
+
+  async function paiSelecionarFilho(alunoId) {
+    const filho = paiFilhosLista.find(f => f.id === alunoId);
+    if (!filho) return;
+    paiFilhoAtivo = filho;
+
+    document.getElementById("paiMenuFilhoSelecionado").classList.remove("hidden");
+    document.getElementById("paiNomeFilhoAtivo").textContent = filho.nome;
+    document.getElementById("paiInfoBasicaFilho").textContent =
+      `Turma: ${filho.turmas?.nome || "Sem turma"} • Matrícula: ${filho.matricula || "-"}`;
+
+    document.getElementById("paiCadNomeAluno").value = filho.nome || "";
+    document.getElementById("paiCadNascAluno").value = isoParaBr(filho.data_nascimento);
+    document.getElementById("paiCadCep").value = formatarCepTexto(filho.cep || "");
+    document.getElementById("paiCadRua").value = filho.rua || "";
+    document.getElementById("paiCadNumero").value = filho.numero_endereco || "";
+    document.getElementById("paiCadComplemento").value = filho.complemento_endereco || "";
+    document.getElementById("paiCadBairro").value = filho.bairro || "";
+    document.getElementById("paiCadCidade").value = filho.cidade || "";
+    document.getElementById("paiCadEstado").value = filho.estado || "";
+
+    document.getElementById("paiCadNomePai").value = filho.nome_pai || "";
+    document.getElementById("paiCadTelPai").value = formatarTelefoneTexto(filho.telefone_pai || "");
+    document.getElementById("paiCadNomeMae").value = filho.nome_mae || "";
+    document.getElementById("paiCadTelMae").value = formatarTelefoneTexto(filho.telefone_mae || "");
+    document.getElementById("paiCadEmail").value = filho.email_responsavel || "";
+
+    document.getElementById("paiEmerg1Nome").value = filho.emerg_contato1_nome || "";
+    document.getElementById("paiEmerg1Tel").value = formatarTelefoneTexto(filho.emerg_contato1_tel || "");
+    document.getElementById("paiEmerg2Nome").value = filho.emerg_contato2_nome || "";
+    document.getElementById("paiEmerg2Tel").value = formatarTelefoneTexto(filho.emerg_contato2_tel || "");
+
+    const temAlerg = Boolean(filho.possui_alergia);
+    document.getElementById("paiPossuiAlergia").value = temAlerg ? "sim" : "nao";
+    document.getElementById("paiDescAlergia").value = filho.detalhes_alergia || "";
+    toggleCampoCondicional("paiPossuiAlergia", "boxPaiDescAlergia");
+
+    const temRestAlim = Boolean(filho.possui_restricao_alimentar);
+    document.getElementById("paiPossuiRestricaoAlim").value = temRestAlim ? "sim" : "nao";
+    document.getElementById("paiDescRestricaoAlim").value = filho.detalhes_restricao_alimentar || "";
+    toggleCampoCondicional("paiPossuiRestricaoAlim", "boxPaiDescRestricaoAlim");
+
+    document.getElementById("paiAut1Nome").value = filho.autorizado1_nome || filho.pessoa_autorizada_retirada || "";
+    document.getElementById("paiAut1Cpf").value = formatarCpfTexto(filho.autorizado1_cpf || "");
+    document.getElementById("paiAut2Nome").value = filho.autorizado2_nome || "";
+    document.getElementById("paiAut2Cpf").value = formatarCpfTexto(filho.autorizado2_cpf || "");
+    document.getElementById("paiObsCadastro").value = filho.observacao_cadastro || filho.detalhes_restricao || "";
+
+    await paiCarregarAgendaFilho(filho);
+    await paiCarregarHistoricoRecadosDiarios(filho);
+    await paiRenderizarAvisosDaEscola(filho);
+  }
+
+  function toggleCampoCondicional(selectId, boxId) {
+    const val = document.getElementById(selectId)?.value;
+    document.getElementById(boxId)?.classList.toggle("hidden", val !== "sim");
+  }
+
+  async function paiCarregarAgendaFilho(filho) {
+    const detEl = document.getElementById("conteudoDetalheAgenda");
+    const lidoEl = document.getElementById("statusLeituraPaiConfirmada");
+    lidoEl.textContent = "";
+
+    const { data, error } = await supabaseClient
+      .from("agenda_diaria")
+      .select("*")
+      .eq("aluno_id", filho.id)
+      .order("data_referencia", { ascending: false })
+      .limit(1);
+
+    if (error || !data || data.length === 0) {
+      detEl.innerHTML = "<p class='muted'>Nenhum registro de agenda disponível para este aluno ainda.</p>";
+      return;
+    }
+
+    const ag = data[0];
+    agendaSelecionadaId = ag.id;
+
+    if (!ag.lido_pelo_responsavel) {
+      await supabaseClient.rpc("pai_marcar_agenda_lida", { p_agenda_id: ag.id });
+      lidoEl.textContent = "✓ Agenda aberta e confirmada como lida (visível para o professor).";
+    } else {
+      lidoEl.textContent = `✓ Agenda lida${ag.lido_em ? ` em ${new Date(ag.lido_em).toLocaleString("pt-BR")}` : ""}.`;
+    }
+
+    const evsTexto = [
+      ...(ag.eventualidades || []),
+      ...(ag.eventualidade_outro ? [`Outro: ${ag.eventualidade_outro}`] : [])
+    ].join(", ");
+
+    detEl.innerHTML = `
+      <div class="list-item">
+        <p><strong>Data:</strong> ${isoParaBr(ag.data_referencia)}</p>
+        <p><strong>Comportamento:</strong> Alimentação: ${ag.comportamento_alimentacao || "-"} • Repouso: ${ag.comportamento_repouso || "-"} • Socialização: ${ag.comportamento_socializacao || "-"}</p>
+        <p><strong>Eventualmente:</strong> ${evsTexto || "Nenhum"}</p>
+        <p><strong>Medicamento:</strong> ${ag.medicamento_nome ? `${ag.medicamento_nome} (${ag.medicamento_dose || "sem dose"})` : "Nenhum"}</p>
+        <p><strong>Rotina / Ocorrências:</strong> ${(ag.ocorrencias_rotina || []).join(", ") || "Nenhuma"}</p>
+        <p><strong>Observações:</strong> ${ag.observacoes || "Sem observações adicionais."}</p>
+        ${ag.pedir_fruta_segunda ? `<div class="alerta-fruta">🍎 Fruta solicitada para segunda-feira: ${ag.fruta_solicitada}</div>` : ""}
+      </div>
+    `;
+  }
+
+  async function paiSalvarCadastroAluno() {
+    if (!paiFilhoAtivo) return;
+    const msg = document.getElementById("msgPaiCadastro");
+    msg.className = "ok";
+    msg.textContent = "";
+
+    const possuiAlerg = document.getElementById("paiPossuiAlergia").value === "sim";
+    const possuiRestAlim = document.getElementById("paiPossuiRestricaoAlim").value === "sim";
+    const obsCad = document.getElementById("paiObsCadastro").value.trim() || null;
+
+    const payload = {
+      cep: limparDigitos(document.getElementById("paiCadCep").value).slice(0, 8) || null,
+      rua: document.getElementById("paiCadRua").value.trim() || null,
+      numero_endereco: document.getElementById("paiCadNumero").value.trim() || null,
+      complemento_endereco: document.getElementById("paiCadComplemento").value.trim() || null,
+      bairro: document.getElementById("paiCadBairro").value.trim() || null,
+      cidade: document.getElementById("paiCadCidade").value.trim() || null,
+      estado: (document.getElementById("paiCadEstado").value || "").trim().toUpperCase().slice(0, 2) || null,
+      nome_pai: capitalizarPalavras(document.getElementById("paiCadNomePai").value.trim()) || null,
+      telefone_pai: limparDigitos(document.getElementById("paiCadTelPai").value).slice(0, 11) || null,
+      nome_mae: capitalizarPalavras(document.getElementById("paiCadNomeMae").value.trim()) || null,
+      telefone_mae: limparDigitos(document.getElementById("paiCadTelMae").value).slice(0, 11) || null,
+      email_responsavel: document.getElementById("paiCadEmail").value.trim() || null,
+      emerg_contato1_nome: capitalizarPalavras(document.getElementById("paiEmerg1Nome").value.trim()) || null,
+      emerg_contato1_tel: limparDigitos(document.getElementById("paiEmerg1Tel").value).slice(0, 11) || null,
+      emerg_contato2_nome: capitalizarPalavras(document.getElementById("paiEmerg2Nome").value.trim()) || null,
+      emerg_contato2_tel: limparDigitos(document.getElementById("paiEmerg2Tel").value).slice(0, 11) || null,
+      possui_alergia: possuiAlerg,
+      detalhes_alergia: possuiAlerg ? (document.getElementById("paiDescAlergia").value.trim() || null) : null,
+      possui_restricao_alimentar: possuiRestAlim,
+      detalhes_restricao_alimentar: possuiRestAlim ? (document.getElementById("paiDescRestricaoAlim").value.trim() || null) : null,
+      autorizado1_nome: capitalizarPalavras(document.getElementById("paiAut1Nome").value.trim()) || null,
+      autorizado1_cpf: limparDigitos(document.getElementById("paiAut1Cpf").value).slice(0, 11) || null,
+      autorizado2_nome: capitalizarPalavras(document.getElementById("paiAut2Nome").value.trim()) || null,
+      autorizado2_cpf: limparDigitos(document.getElementById("paiAut2Cpf").value).slice(0, 11) || null,
+      pessoa_autorizada_retirada: capitalizarPalavras(document.getElementById("paiAut1Nome").value.trim()) || null,
+      observacao_cadastro: obsCad,
+      possui_restricao: possuiAlerg || possuiRestAlim,
+      detalhes_restricao: obsCad
+    };
+
+    const { error } = await supabaseClient.from("alunos").update(payload).eq("id", paiFilhoAtivo.id);
+    if (error) {
+      msg.className = "err";
+      msg.textContent = error.message;
+      return;
+    }
+
+    msg.textContent = "Dados do aluno salvos com sucesso!";
+    await paiCarregarFilhos();
+  }
+
+  async function paiEnviarRecadoEscola() {
+    if (!paiFilhoAtivo) return;
+    const texto = document.getElementById("paiRecadoTexto").value.trim();
+    const msg = document.getElementById("msgPaiRecado");
+    msg.className = "ok";
+    msg.textContent = "";
+
+    if (!texto) {
+      msg.className = "err";
+      msg.textContent = "Digite o comunicado ou recado.";
+      return;
+    }
+
+    const { error } = await supabaseClient.from("avisos").insert({
+      escola_id: paiFilhoAtivo.escola_id,
+      destinatario_tipo: "aluno",
+      turma_id: paiFilhoAtivo.turma_id,
+      aluno_id: paiFilhoAtivo.id,
+      titulo: `Recado do Responsável — ${paiFilhoAtivo.nome}`,
+      mensagem: texto,
+      periodo_tipo: "diario",
+      data_inicio: hojeISO(),
+      data_fim: hojeISO(),
+      origem_responsavel: true,
+      publicado_por_cpf: perfilAtual.cpf
+    });
+
+    if (error) {
+      msg.className = "err";
+      msg.textContent = error.message;
+      return;
+    }
+
+    document.getElementById("paiRecadoTexto").value = "";
+    msg.textContent = "Comunicado enviado para a escola e professor!";
+    await renderizarMuralCompartilhado("muralPaiContainer");
+  }
+
+
+  async function paiSalvarRecadoDiarioAgenda() {
+    if (!paiFilhoAtivo) return;
+    const texto = document.getElementById("paiInteracaoTexto").value.trim();
+    const msg = document.getElementById("msgPaiInteracaoAgenda");
+    msg.className = "ok";
+    msg.textContent = "";
+
+    if (!texto) {
+      msg.className = "err";
+      msg.textContent = "Digite o recado para o professor.";
+      return;
+    }
+
+    const hoje = hojeISO();
+    const { error } = await supabaseClient.from("avisos").insert({
+      escola_id: paiFilhoAtivo.escola_id,
+      destinatario_tipo: "aluno",
+      turma_id: paiFilhoAtivo.turma_id,
+      aluno_id: paiFilhoAtivo.id,
+      titulo: `Recado Diário — ${paiFilhoAtivo.nome}`,
+      mensagem: texto,
+      periodo_tipo: "diario",
+      data_inicio: hoje,
+      data_fim: hoje,
+      ativo: true,
+      origem_responsavel: true,
+      lido: false,
+      publicado_por_cpf: perfilAtual.cpf
+    });
+
+    if (error) {
+      msg.className = "err";
+      msg.textContent = error.message;
+      return;
+    }
+
+    document.getElementById("paiInteracaoTexto").value = "";
+    msg.textContent = "Recado de hoje salvo no histórico e enviado ao professor!";
+    await paiCarregarHistoricoRecadosDiarios(paiFilhoAtivo);
+  }
+
+  async function paiCarregarHistoricoRecadosDiarios(filho) {
+    const histEl = document.getElementById("paiHistoricoRecadosDiarios");
+    if (!histEl || !filho) return;
+
+    const { data, error } = await supabaseClient
+      .from("avisos")
+      .select("*")
+      .eq("aluno_id", filho.id)
+      .eq("origem_responsavel", true)
+      .order("criado_em", { ascending: false });
+
+    if (error) {
+      histEl.innerHTML = `<div class="err">${error.message}</div>`;
+      return;
+    }
+
+    const lista = data || [];
+    if (lista.length === 0) {
+      histEl.innerHTML = "<p class='muted'>Nenhum recado diário enviado ainda.</p>";
+      return;
+    }
+
+    histEl.innerHTML = lista.map(item => `
+      <div class="list-item" style="background:#f8fafc;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong>${isoParaBr(item.data_inicio)}</strong>
+          ${item.lido
+            ? `<span class="ok">✓ Aberto / Lido pelo professor${item.lido_em ? ` (${new Date(item.lido_em).toLocaleString("pt-BR")})` : ""}</span>`
+            : `<span class="muted">⏳ Aguardando abertura do professor</span>`
+          }
+        </div>
+        <p style="margin-top:6px;">${item.mensagem}</p>
       </div>
     `).join("");
   }
 
-  async function paiAbrirAgenda(alunoId, nomeAluno) {
-    const card = document.getElementById("cardDetalheAgendaPai");
-    card.classList.remove("hidden");
-    document.getElementById("tituloDetalheFilho").textContent = `Agenda de ${nomeAluno}`;
-    const { data } = await supabaseClient
-      .from("agenda_diaria")
-      .select("*")
-      .eq("aluno_id", alunoId)
-      .order("data_referencia", { ascending: false })
-      .limit(1);
+  async function paiRenderizarAvisosDaEscola(filho) {
+    const el = document.getElementById("muralPaiContainer");
+    if (!el || !filho) return;
 
-    const ag = (data || [])[0];
-    if (!ag) {
-      document.getElementById("conteudoDetalheAgenda").innerHTML = "<p class='muted'>Sem registros.</p>";
-      return;
-    }
-    agendaSelecionadaId = ag.id;
-    document.getElementById("conteudoDetalheAgenda").innerHTML = `
-      <p><strong>Data:</strong> ${isoParaBr(ag.data_referencia)}</p>
-      <p>${ag.observacoes || "Sem observações."}</p>
+    const hoje = hojeISO();
+    const [{ data: avisos }, { data: eventos }] = await Promise.all([
+      supabaseClient
+        .from("avisos")
+        .select("*")
+        .eq("escola_id", filho.escola_id)
+        .eq("ativo", true)
+        .eq("origem_responsavel", false)
+        .lte("data_inicio", hoje)
+        .gte("data_fim", hoje)
+        .order("criado_em", { ascending: false }),
+      supabaseClient
+        .from("calendario_eventos")
+        .select("*")
+        .eq("escola_id", filho.escola_id)
+        .eq("ativo", true)
+        .gte("data_fim", hoje)
+        .order("data_inicio", { ascending: true })
+        .limit(12)
+    ]);
+
+    const filtrados = (avisos || []).filter(av => {
+      if (av.destinatario_tipo === "geral") return true;
+      if (av.destinatario_tipo === "turma" && filho.turma_id && av.turma_id === filho.turma_id) return true;
+      if (av.destinatario_tipo === "aluno" && av.aluno_id === filho.id) return true;
+      return false;
+    });
+
+    const listaEvs = (eventos || []).filter(e => !["feriado_nacional", "feriado_rj"].includes(e.tipo));
+
+    el.innerHTML = `
+      <div class="mural-grid">
+        <div class="mural-col">
+          <h3>📢 Avisos (Geral, Turma e Aluno)</h3>
+          ${filtrados.length === 0 ? "<p class='muted'>Sem avisos ativos no período para este aluno.</p>" : filtrados.map(a => `
+            <div class="list-item">
+              <strong>${a.titulo || "Aviso"}</strong> <span class="badge">${a.destinatario_tipo}</span>
+              <p>${a.mensagem}</p>
+              <span class="muted">Período: ${isoParaBr(a.data_inicio)} a ${isoParaBr(a.data_fim)}</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="mural-col">
+          <h3>📅 Eventos e Aniversários</h3>
+          ${listaEvs.length === 0 ? "<p class='muted'>Sem eventos programados.</p>" : listaEvs.map(e => `
+            <div class="list-item">
+              <strong>${e.titulo}</strong> <span class="badge">${e.tipo}</span><br/>
+              <span class="muted">${isoParaBr(e.data_inicio)}${e.data_fim !== e.data_inicio ? ` a ${isoParaBr(e.data_fim)}` : ""}</span>
+              ${e.descricao ? `<p>${e.descricao}</p>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      </div>
     `;
-    document.getElementById("btnConfirmarLeitura").classList.toggle("hidden", ag.lido_pelo_responsavel);
-  }
-
-  async function paiConfirmarLeitura() {
-    if (!agendaSelecionadaId) return;
-    await supabaseClient.from("agenda_diaria").update({ lido_pelo_responsavel: true, lido_em: new Date().toISOString() }).eq("id", agendaSelecionadaId);
-    document.getElementById("btnConfirmarLeitura").classList.add("hidden");
-    await paiCarregarFilhos();
   }
 
   (async function restaurarSessao() {
