@@ -673,20 +673,15 @@
       <div id="dirCardapio" class="card hidden">
         <h2>Cardápio Mensal por Turma</h2>
 
-        <!-- Worklist pronta + categorização automática + combinações pré-prontas -->
+        <!-- Banco de Alimentos e Combinações (carregado direto do banco) -->
         <div class="list-item" style="background:#f8fafc;">
           <h3>Banco de Alimentos e Combinações (Ordem Alfabética)</h3>
-          <p class="muted">Adicione itens novos (ex.: Tapioca, Pão, Suco de Uva) com categorização automática ou carregue a worklist escolar com combinações pré-prontas de Colação, Almoço, Sobremesa e Janta.</p>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <button type="button" class="secondary small" onclick="importarWorklistEscolarPadrao()">⚡ Carregar Worklist Pronta + Combinações</button>
-            <button type="button" class="secondary small" onclick="alternarPainelCategoriasAuto()">🗂️ Ver Itens por Categoria Automática</button>
-          </div>
+          <p class="muted">Os alimentos e combinações cadastrados no banco já aparecem automaticamente para seleção no cardápio abaixo. Você também pode adicionar novos itens, montar combinações, editar ou excluir.</p>
 
           <div class="grid-2">
             <div>
               <label for="novoAlimentoNome">Alimento Único ou Combinação</label>
-              <input id="novoAlimentoNome" placeholder="Ex: Tapioca ou Biscoito + Suco de Uva" oninput="formatarCapitalizacaoInput(this)" />
+              <input id="novoAlimentoNome" placeholder="Ex: Pão ou Biscoito + Suco de Uva" oninput="formatarCapitalizacaoInput(this)" />
             </div>
             <div>
               <label for="selItemCombinar">Ou montar Combinação com itens existentes</label>
@@ -696,12 +691,10 @@
               </div>
             </div>
           </div>
-          <button type="button" class="full" onclick="adicionarAlimentoCatalogo()">Salvar Alimento / Combinação (Categorização Automática)</button>
+          <button type="button" class="full" onclick="adicionarAlimentoCatalogo()">Salvar Alimento / Combinação</button>
           <div id="msgAlimento" class="ok"></div>
 
-          <div id="boxCategoriasAutomaticas" class="hidden" style="margin-top:12px;"></div>
           <div id="listaAlimentosChips" style="margin-top:10px;"></div>
-          <datalist id="datalistAlimentos"></datalist>
         </div>
 
         <!-- Horários padrão das refeições -->
@@ -1968,12 +1961,11 @@
     cacheAlimentos = (data || [])
       .map(al => ({
         ...al,
-        nome: capitalizarPalavras(al.nome),
-        categoria: categorizarAlimentoAutomatico(al.nome)
+        nome: capitalizarPalavras(al.nome)
       }))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
-    renderizarCategoriasAutomaticas();
+    atualizarSelectsCardapioNaTela();
 
     const selComb = document.getElementById("selItemCombinar");
     if (selComb) {
@@ -1994,9 +1986,34 @@
           </div>
         `).join("");
 
-    document.getElementById("datalistAlimentos").innerHTML = cacheAlimentos
-      .map(al => `<option value="${al.nome}"></option>`)
-      .join("");
+
+  }
+
+
+  function montarOptionsAlimentos(valorAtual) {
+    const val = (valorAtual || "").trim();
+    let opts = `<option value="">-- Selecione --</option>`;
+    let encontrou = false;
+
+    cacheAlimentos.forEach(al => {
+      const esc = al.nome.replace(/"/g, "&quot;");
+      const sel = (val && al.nome.toLowerCase() === val.toLowerCase()) ? " selected" : "";
+      if (sel) encontrou = true;
+      opts += `<option value="${esc}"${sel}>${al.nome}</option>`;
+    });
+
+    if (val && !encontrou) {
+      const escVal = val.replace(/"/g, "&quot;");
+      opts += `<option value="${escVal}" selected>${val}</option>`;
+    }
+    return opts;
+  }
+
+  function atualizarSelectsCardapioNaTela() {
+    document.querySelectorAll("#tbodyCardapioMensal tr[data-cardapio-iso] select").forEach(sel => {
+      const valorAtual = sel.value;
+      sel.innerHTML = montarOptionsAlimentos(valorAtual);
+    });
   }
 
   function acrescentarNaCombinacao() {
@@ -2206,10 +2223,10 @@
         html += `
           <tr data-cardapio-iso="${iso}">
             <td><strong>${dataBr}</strong></td>
-            <td><input list="datalistAlimentos" class="inp-colacao" value="${(reg.colacao || "").replace(/"/g, "&quot;")}" placeholder="Colação..." /></td>
-            <td><input list="datalistAlimentos" class="inp-almoco" value="${(reg.almoco || "").replace(/"/g, "&quot;")}" placeholder="Almoço..." /></td>
-            <td><input list="datalistAlimentos" class="inp-sobremesa" value="${(reg.sobremesa || "").replace(/"/g, "&quot;")}" placeholder="Sobremesa..." /></td>
-            <td><input list="datalistAlimentos" class="inp-janta" value="${(reg.janta || "").replace(/"/g, "&quot;")}" placeholder="Janta..." /></td>
+            <td><select class="inp-colacao">${montarOptionsAlimentos(reg.colacao)}</select></td>
+            <td><select class="inp-almoco">${montarOptionsAlimentos(reg.almoco)}</select></td>
+            <td><select class="inp-sobremesa">${montarOptionsAlimentos(reg.sobremesa)}</select></td>
+            <td><select class="inp-janta">${montarOptionsAlimentos(reg.janta)}</select></td>
           </tr>
         `;
       }
