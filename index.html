@@ -673,14 +673,20 @@
       <div id="dirCardapio" class="card hidden">
         <h2>Cardápio Mensal por Turma</h2>
 
-        <!-- Cadastro de alimentos únicos e combinações em ordem alfabética -->
+        <!-- Worklist pronta + categorização automática + combinações pré-prontas -->
         <div class="list-item" style="background:#f8fafc;">
           <h3>Banco de Alimentos e Combinações (Ordem Alfabética)</h3>
-          <p class="muted">Cadastre itens únicos (ex.: Pão, Banana, Suco de Uva) ou combinações prontas (ex.: Biscoito + Suco de Uva ou Macarrão + Feijão + Carne Moída).</p>
+          <p class="muted">Adicione itens novos (ex.: Tapioca, Pão, Suco de Uva) com categorização automática ou carregue a worklist escolar com combinações pré-prontas de Colação, Almoço, Sobremesa e Janta.</p>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="secondary small" onclick="importarWorklistEscolarPadrao()">⚡ Carregar Worklist Pronta + Combinações</button>
+            <button type="button" class="secondary small" onclick="alternarPainelCategoriasAuto()">🗂️ Ver Itens por Categoria Automática</button>
+          </div>
+
           <div class="grid-2">
             <div>
               <label for="novoAlimentoNome">Alimento Único ou Combinação</label>
-              <input id="novoAlimentoNome" placeholder="Ex: Pão ou Biscoito + Suco de Uva" oninput="formatarCapitalizacaoInput(this)" />
+              <input id="novoAlimentoNome" placeholder="Ex: Tapioca ou Biscoito + Suco de Uva" oninput="formatarCapitalizacaoInput(this)" />
             </div>
             <div>
               <label for="selItemCombinar">Ou montar Combinação com itens existentes</label>
@@ -690,8 +696,10 @@
               </div>
             </div>
           </div>
-          <button type="button" class="full" onclick="adicionarAlimentoCatalogo()">Salvar Alimento / Combinação</button>
+          <button type="button" class="full" onclick="adicionarAlimentoCatalogo()">Salvar Alimento / Combinação (Categorização Automática)</button>
           <div id="msgAlimento" class="ok"></div>
+
+          <div id="boxCategoriasAutomaticas" class="hidden" style="margin-top:12px;"></div>
           <div id="listaAlimentosChips" style="margin-top:10px;"></div>
           <datalist id="datalistAlimentos"></datalist>
         </div>
@@ -1267,8 +1275,16 @@
   }
 
   async function excluirTurma(turmaId, nomeTurma) {
-    if (!confirm(`Deseja realmente excluir a turma "${nomeTurma}"?`)) return;
+    const alunosNaTurma = cacheAlunos.filter(a => a.turma_id === turmaId);
     const msg = document.getElementById("msgDirTurma");
+
+    if (alunosNaTurma.length > 0) {
+      msg.className = "err";
+      msg.textContent = `Não é possível excluir a turma "${nomeTurma}" pois existem ${alunosNaTurma.length} aluno(s) vinculado(s). Remova ou transfira os alunos primeiro.`;
+      return;
+    }
+
+    if (!confirm(`Deseja realmente excluir a turma "${nomeTurma}"?`)) return;
 
     const { error } = await supabaseClient.rpc("diretor_excluir_turma", {
       p_diretor_cpf: perfilAtual.cpf,
@@ -1806,11 +1822,40 @@
     await renderizarMuralCompartilhado("muralDiretorContainer");
   }
 
+  async function alternarStatusAviso(avisoId, novoAtivo) {
+    const { error } = await supabaseClient.rpc("diretor_alterar_status_aviso", {
+      p_diretor_cpf: perfilAtual.cpf,
+      p_aviso_id: avisoId,
+      p_ativo: novoAtivo
+    });
+    if (error) {
+      alert("Erro ao atualizar status do aviso: " + error.message);
+      return;
+    }
+    await renderizarMuralCompartilhado("muralDiretorContainer");
+  }
+
+  async function alternarStatusEvento(eventoId, novoAtivo) {
+    const { error } = await supabaseClient.rpc("diretor_alterar_status_evento", {
+      p_diretor_cpf: perfilAtual.cpf,
+      p_evento_id: eventoId,
+      p_ativo: novoAtivo
+    });
+    if (error) {
+      alert("Erro ao atualizar status do evento: " + error.message);
+      return;
+    }
+    await carregarCalendario();
+    await renderizarMuralCompartilhado("muralDiretorContainer");
+  }
+
   async function renderizarMuralCompartilhado(containerId) {
     const el = document.getElementById(containerId);
     if (!el) return;
 
+    const ehDiretor = perfilAtual?.role === "diretor";
     const hoje = hojeISO();
+
     const [{ data: avisos }, { data: eventos }] = await Promise.all([
       supabaseClient
         .from("avisos")
@@ -1825,56 +1870,88 @@
         .eq("escola_id", perfilAtual.escola_id)
         .gte("data_fim", hoje)
         .order("data_inicio", { ascending: true })
-        .limit(12)
+        .limit(20)
     ]);
 
-    const listaAvisos = avisos || [];
-    const listaEvs = (eventos || []).filter(e => !["feriado_nacional", "feriado_rj"].includes(e.tipo));
+    const todosAvisos = avisos || [];
+    const listaAvisos = ehDiretor
+      ? todosAvisos
+      : todosAvisos.filter(a => a.ativo !== false);
+
+    const todosEvs = (eventos || []).filter(e => !["feriado_nacional", "feriado_rj"].includes(e.tipo));
+    const listaEvs = ehDiretor
+      ? todosEvs
+      : todosEvs.filter(e => e.ativo !== false);
+
     const anivs = listaEvs.filter(e => e.tipo === "aniversario");
     const outrosEvs = listaEvs.filter(e => e.tipo !== "aniversario");
 
     if (document.getElementById("listaEventosAba")) {
       document.getElementById("listaEventosAba").innerHTML = listaEvs.length === 0
         ? "<p class='muted'>Nenhum evento ou aniversário próximo.</p>"
-        : listaEvs.map(e => `
-            <div class="list-item">
-              <strong>${e.titulo}</strong> <span class="badge">${e.tipo}</span><br/>
-              <span class="muted">${isoParaBr(e.data_inicio)}${e.data_fim !== e.data_inicio ? ` até ${isoParaBr(e.data_fim)}` : ""}</span>
-              ${e.descricao ? `<p>${e.descricao}</p>` : ""}
-            </div>
-          `).join("");
+        : listaEvs.map(e => {
+            const estaAtivo = e.ativo !== false;
+            return `
+              <div class="list-item" style="${!estaAtivo ? "opacity:0.6;background:#f8fafc;" : ""}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div><strong>${e.titulo}</strong> <span class="badge">${e.tipo}</span> ${!estaAtivo ? `<span class="badge" style="background:#fee2e2;color:#991b1b;">INATIVO</span>` : ""}</div>
+                  ${ehDiretor ? `<button type="button" class="secondary small" onclick="alternarStatusEvento('${e.id}', ${!estaAtivo})">${estaAtivo ? "Inativar" : "Reativar"}</button>` : ""}
+                </div>
+                <span class="muted">${isoParaBr(e.data_inicio)}${e.data_fim !== e.data_inicio ? ` até ${isoParaBr(e.data_fim)}` : ""}</span>
+                ${e.descricao ? `<p>${e.descricao}</p>` : ""}
+              </div>
+            `;
+          }).join("");
     }
 
     el.innerHTML = `
       <div class="mural-grid">
         <div class="mural-col">
-          <h3>📢 Avisos Ativos</h3>
-          ${listaAvisos.length === 0 ? "<p class='muted'>Sem avisos ativos hoje.</p>" : listaAvisos.map(a => `
-            <div class="list-item">
-              <strong>${a.titulo || "Aviso"}</strong> <span class="badge">${a.destinatario_tipo}</span>
-              <p>${a.mensagem}</p>
-              <span class="muted">Período: ${isoParaBr(a.data_inicio)} a ${isoParaBr(a.data_fim)}</span>
-            </div>
-          `).join("")}
+          <h3>📢 Avisos ${ehDiretor ? "" : "Ativos"}</h3>
+          ${listaAvisos.length === 0 ? "<p class='muted'>Sem avisos ativos hoje.</p>" : listaAvisos.map(a => {
+            const estaAtivo = a.ativo !== false;
+            return `
+              <div class="list-item" style="${!estaAtivo ? "opacity:0.6;background:#fff1f2;" : ""}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div><strong>${a.titulo || "Aviso"}</strong> <span class="badge">${a.destinatario_tipo}</span> ${!estaAtivo ? `<span class="badge" style="background:#fee2e2;color:#991b1b;">INATIVO</span>` : ""}</div>
+                  ${ehDiretor ? `<button type="button" class="secondary small" onclick="alternarStatusAviso('${a.id}', ${!estaAtivo})">${estaAtivo ? "Inativar" : "Reativar"}</button>` : ""}
+                </div>
+                <p>${a.mensagem}</p>
+                <span class="muted">Período: ${isoParaBr(a.data_inicio)} a ${isoParaBr(a.data_fim)}</span>
+              </div>
+            `;
+          }).join("")}
         </div>
         <div class="mural-col">
           <h3>📅 Próximos Eventos</h3>
-          ${outrosEvs.length === 0 ? "<p class='muted'>Sem eventos programados.</p>" : outrosEvs.map(e => `
-            <div class="list-item">
-              <strong>${e.titulo}</strong><br/>
-              <span class="muted">${isoParaBr(e.data_inicio)}${e.data_fim !== e.data_inicio ? ` a ${isoParaBr(e.data_fim)}` : ""}</span>
-              ${e.descricao ? `<p>${e.descricao}</p>` : ""}
-            </div>
-          `).join("")}
+          ${outrosEvs.length === 0 ? "<p class='muted'>Sem eventos programados.</p>" : outrosEvs.map(e => {
+            const estaAtivo = e.ativo !== false;
+            return `
+              <div class="list-item" style="${!estaAtivo ? "opacity:0.6;background:#fff1f2;" : ""}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>${e.titulo}</strong>
+                  ${ehDiretor ? `<button type="button" class="secondary small" onclick="alternarStatusEvento('${e.id}', ${!estaAtivo})">${estaAtivo ? "Inativar" : "Reativar"}</button>` : ""}
+                </div>
+                <span class="muted">${isoParaBr(e.data_inicio)}${e.data_fim !== e.data_inicio ? ` a ${isoParaBr(e.data_fim)}` : ""}</span>
+                ${e.descricao ? `<p>${e.descricao}</p>` : ""}
+              </div>
+            `;
+          }).join("")}
         </div>
         <div class="mural-col">
           <h3>🎂 Aniversários</h3>
-          ${anivs.length === 0 ? "<p class='muted'>Nenhum aniversário cadastrado.</p>" : anivs.map(a => `
-            <div class="list-item">
-              <strong>${a.titulo}</strong><br/>
-              <span class="muted">Data: ${isoParaBr(a.data_inicio)}</span>
-            </div>
-          `).join("")}
+          ${anivs.length === 0 ? "<p class='muted'>Nenhum aniversário cadastrado.</p>" : anivs.map(a => {
+            const estaAtivo = a.ativo !== false;
+            return `
+              <div class="list-item" style="${!estaAtivo ? "opacity:0.6;background:#fff1f2;" : ""}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>${a.titulo}</strong>
+                  ${ehDiretor ? `<button type="button" class="secondary small" onclick="alternarStatusEvento('${a.id}', ${!estaAtivo})">${estaAtivo ? "Inativar" : "Reativar"}</button>` : ""}
+                </div>
+                <span class="muted">Data: ${isoParaBr(a.data_inicio)}</span>
+              </div>
+            `;
+          }).join("")}
         </div>
       </div>
     `;
@@ -1889,8 +1966,14 @@
       .order("nome", { ascending: true });
 
     cacheAlimentos = (data || [])
-      .map(al => ({ ...al, nome: capitalizarPalavras(al.nome) }))
+      .map(al => ({
+        ...al,
+        nome: capitalizarPalavras(al.nome),
+        categoria: categorizarAlimentoAutomatico(al.nome)
+      }))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+    renderizarCategoriasAutomaticas();
 
     const selComb = document.getElementById("selItemCombinar");
     if (selComb) {
