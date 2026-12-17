@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Mundo do Saber — Agenda Escolar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,32 +10,29 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f4f7fb;
-      --bg-grad-1: #eef4ff;
-      --bg-grad-2: #f8fafc;
-      --card: #ffffff;
-      --primary: #2563eb;
-      --primary-2: #4f46e5;
-      --primary-dark: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --text: #0f172a;
-      --text-soft: #334155;
+      --canvas-bg: #eef2f6;
+      --phone-bg: #f7f9fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --ink: #0f172a;
+      --ink-2: #334155;
       --muted: #64748b;
-      --border: #e5ecf6;
+      --line: #e6ecf5;
+      --blue: #2563eb;
+      --blue-2: #3b82f6;
+      --green-pill: #22c55e;
+      --green-bg: #dcfce7;
+      --green-ink: #14532d;
+      --amber-pill: #f59e0b;
+      --amber-bg: #fef3c7;
+      --amber-ink: #92400e;
+      --rose-pill: #f43f5e;
+      --rose-bg: #ffe4e6;
+      --rose-ink: #881337;
       --err: #dc2626;
-      --err-bg: #fef2f2;
       --ok: #15803d;
-      --ok-bg: #dcfce7;
-      --warn-bg: #fef3c7;
-      --warn-border: #f59e0b;
-      --warn-text: #92400e;
-      --pend-bg: #fff7ed;
-      --pend-border: #fb923c;
-      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 10px 28px rgba(37, 99, 235, 0.08);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-pill: 999px;
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.045);
+      --shadow-float: 0 12px 32px rgba(15, 23, 42, 0.08);
     }
 
     * {
@@ -48,178 +45,178 @@
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at top left, rgba(59, 130, 246, 0.09), transparent 36%),
-        radial-gradient(circle at top right, rgba(99, 102, 241, 0.08), transparent 32%),
-        linear-gradient(180deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%);
-      color: var(--text);
-      padding: 14px 12px 36px;
+        radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(236, 72, 153, 0.05), transparent 35%),
+        var(--canvas-bg);
+      color: var(--ink);
+      padding: 16px 12px 96px;
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 480px;
       margin: 0 auto;
+      background: var(--phone-bg);
+      border: 1px solid #dfe6f0;
+      border-radius: 32px;
+      padding: 18px 16px 28px;
+      box-shadow: var(--shadow-float);
     }
 
-    /* Cabeçalho da marca Mundo do Saber */
-    .brand-bar {
-      display: flex;
+    @media (min-width: 900px) {
+      .container {
+        max-width: 560px;
+        padding: 22px 22px 34px;
+      }
+    }
+
+    .school-masthead {
+      text-align: center;
+      padding: 4px 0 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .school-masthead-title {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      margin: 4px auto 14px;
-      padding: 10px 18px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      border-radius: var(--radius-pill);
-      box-shadow: var(--shadow-sm);
-      width: fit-content;
-      max-width: 100%;
-    }
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
-      flex-shrink: 0;
-    }
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
-    .brand-name {
-      font-size: 1rem;
+      gap: 7px;
+      font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text);
+      letter-spacing: -0.025em;
+      color: var(--ink);
     }
-    .brand-sub {
-      font-size: 0.72rem;
+    .school-masthead-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .greeting-card {
+      padding: 2px 4px 12px;
+    }
+    .greeting-role-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--muted);
-      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+    .greeting-role-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .greeting-name {
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.2;
+      margin: 0;
     }
 
-    /* Cards modernos */
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
     }
 
     .login-box {
-      max-width: 430px;
-      margin: 26px auto;
-      padding: 26px 22px;
-      box-shadow: var(--shadow-md);
-      text-align: center;
-    }
-    .login-box label,
-    .login-box .err {
-      text-align: left;
+      margin: 12px 0;
+      padding: 22px 18px;
     }
 
     h1 {
-      font-size: 1.38rem;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: -0.025em;
       margin: 0 0 6px;
-      color: var(--text);
     }
     h2 {
-      font-size: 1.1rem;
+      font-size: 1.02rem;
       font-weight: 700;
       letter-spacing: -0.015em;
       margin: 0 0 10px;
-      color: var(--text);
+      color: var(--ink);
     }
     h3 {
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       font-weight: 700;
       margin: 0 0 8px;
-      color: var(--text-soft);
+      color: var(--ink-2);
     }
     p {
-      margin: 6px 0;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--text-soft);
+      margin: 5px 0;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--ink-2);
     }
     .muted {
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
     }
     .err {
       color: var(--err);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       margin-top: 6px;
     }
     .ok {
       color: var(--ok);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       margin-top: 6px;
     }
 
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      margin: 12px 0 5px;
-      color: var(--text-soft);
+      color: var(--ink-2);
+      margin: 10px 0 4px;
     }
 
     input, select, textarea {
       width: 100%;
-      padding: 11px 13px;
-      border: 1.5px solid #dbe4f0;
+      padding: 10px 12px;
+      border: 1px solid #dde5f0;
       border-radius: 12px;
-      font-size: 0.94rem;
-      background: #f8fafc;
-      color: var(--text);
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: var(--ink);
       outline: none;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
     input:focus, select:focus, textarea:focus {
-      background: #ffffff;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     textarea {
-      min-height: 86px;
+      min-height: 78px;
       resize: vertical;
     }
 
-    /* Botões fluidos */
     button {
-      padding: 12px 16px;
+      padding: 11px 14px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      color: #fff;
-      font-size: 0.93rem;
-      font-weight: 600;
+      background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #ec4899 100%);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
-      transition: transform 0.12s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+      transition: transform 0.12s ease, opacity 0.14s ease;
     }
     button:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
-    }
-    button:active {
-      transform: translateY(0);
     }
     button:disabled {
       opacity: 0.65;
@@ -228,187 +225,197 @@
     }
     button.full {
       width: 100%;
-      margin-top: 14px;
+      margin-top: 12px;
     }
     button.secondary {
-      background: #eef2f7;
-      color: var(--text);
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--line);
       box-shadow: none;
-      border: 1px solid #dbe4f0;
+      font-weight: 600;
     }
     button.secondary:hover {
       background: #e2e8f0;
-      box-shadow: none;
     }
     button.small {
-      padding: 8px 12px;
-      font-size: 0.82rem;
+      padding: 6px 11px;
+      font-size: 0.78rem;
       border-radius: 10px;
     }
     button.whatsapp {
-      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      background: #16a34a;
       color: #fff;
-      padding: 6px 11px;
-      font-size: 0.8rem;
+      padding: 5px 10px;
+      font-size: 0.76rem;
       border-radius: 10px;
-      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.22);
-    }
-    button.whatsapp:hover {
-      box-shadow: 0 5px 12px rgba(22, 163, 74, 0.3);
-    }
-
-    /* Barra superior do usuário */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: linear-gradient(135deg, #ffffff 0%, #f5f9ff 100%);
-    }
-    .topbar strong {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: -0.015em;
+      box-shadow: none;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
+      gap: 5px;
       padding: 4px 10px;
-      border-radius: var(--radius-pill);
+      border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
       background: #dbeafe;
       color: #1e40af;
     }
 
-    /* Abas em formato de pastilhas (rolagem suave no celular) */
     .tabs {
       display: flex;
-      gap: 8px;
-      flex-wrap: nowrap;
+      gap: 6px;
       overflow-x: auto;
-      padding: 2px 2px 8px;
+      padding-bottom: 6px;
       margin-bottom: 12px;
-      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
-    .tabs::-webkit-scrollbar {
-      display: none;
-    }
+    .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       background: #ffffff;
-      color: var(--text-soft);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: var(--radius-pill);
-      font-size: 0.84rem;
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
       font-weight: 600;
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
       flex-shrink: 0;
     }
-    .tab-btn:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
-    }
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24);
     }
 
-    @media (min-width: 768px) {
-      .tabs {
-        flex-wrap: wrap;
-        overflow-x: visible;
-      }
-      body {
-        padding: 20px 18px 42px;
-      }
-      .card {
-        padding: 22px;
-      }
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .metric-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .menu-action-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.12s ease;
+    }
+    .menu-action-card:hover {
+      transform: translateY(-1px);
+    }
+    .menu-action-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .menu-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .menu-action-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .menu-chevron {
+      color: #94a3b8;
+      font-size: 1.05rem;
+      font-weight: 700;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
     }
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
     }
     .grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px;
-    }
-
-    .stat-box {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      text-align: center;
-      box-shadow: var(--shadow-sm);
-    }
-    .stat-num {
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
 
     .list-item {
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 13px 14px;
-      margin-bottom: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
       background: #fff;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.025);
     }
 
     .mural-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
+      grid-template-columns: 1fr;
+      gap: 10px;
     }
     .mural-col {
       background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
     }
 
-    /* Tabela Cardápio */
     .table-wrap {
       overflow-x: auto;
-      margin-top: 12px;
-      border: 1px solid var(--border);
+      margin-top: 10px;
+      border: 1px solid var(--line);
       border-radius: 14px;
       background: #fff;
     }
     table.cardapio-tbl {
       width: 100%;
       border-collapse: collapse;
-      min-width: 780px;
-      font-size: 0.84rem;
+      min-width: 720px;
+      font-size: 0.82rem;
     }
     table.cardapio-tbl th, table.cardapio-tbl td {
-      border: 1px solid var(--border);
-      padding: 8px;
+      border: 1px solid var(--line);
+      padding: 7px;
       text-align: left;
-      vertical-align: middle;
     }
     table.cardapio-tbl th {
       background: #f1f5f9;
@@ -427,12 +434,10 @@
       color: var(--muted);
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -442,185 +447,230 @@
     .modal-card {
       background: #fff;
       border-radius: 20px;
-      padding: 22px;
+      padding: 20px;
       width: 100%;
-      max-width: 480px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+      max-width: 440px;
+      box-shadow: var(--shadow-float);
     }
 
-    /* Cards de filhos (Visão dos Pais) */
     .filho-card {
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 15px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 13px 15px;
       margin-bottom: 12px;
-      background: #ffffff;
       cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.14s ease, box-shadow 0.16s ease;
-    }
-    .filho-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-card);
     }
     .filho-card.agenda-verde {
-      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+      background: #ecfdf5;
       border: 1.5px solid #22c55e;
-      color: #14532d;
+      color: var(--green-ink);
     }
     .filho-card.agenda-vermelha {
-      background: linear-gradient(135deg, #fff1f2 0%, #fee2e2 100%);
-      border: 1.5px solid #f87171;
-      color: #7f1d1d;
+      background: #fff1f2;
+      border: 1.5px solid #fb7185;
+      color: var(--rose-ink);
     }
-    .filho-card.com-pendencia {
-      background: var(--pend-bg);
-      border: 1.5px solid var(--pend-border);
+
+    .tres-colunas-pilares {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .pilar-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .pilar-titulo {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .pilar-valor {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink);
     }
 
     .alerta-fruta {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border: 1px solid #f59e0b;
-      color: var(--warn-text);
-      border-radius: 12px;
-      padding: 11px 13px;
-      margin-top: 10px;
-      font-size: 0.88rem;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: var(--amber-ink);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-top: 8px;
+      font-size: 0.84rem;
       font-weight: 600;
     }
 
     .checkbox-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-top: 12px;
-      padding: 12px;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px 12px;
       background: #f8fafc;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       border-radius: 12px;
     }
     .checkbox-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       margin: 0;
     }
     .checkbox-row label {
       margin: 0;
       font-weight: 600;
-      cursor: pointer;
     }
 
-    /* Calendário */
     .cal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       gap: 8px;
     }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
     .cal-dow {
       text-align: center;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--muted);
       padding: 4px 0;
     }
     .cal-day {
-      min-height: 54px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 4px;
       background: #fff;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.12s ease;
-    }
-    .cal-day:hover {
-      transform: translateY(-1px);
-      border-color: var(--primary);
     }
     .cal-day.empty { background: transparent; border: none; cursor: default; }
-    .cal-day.empty:hover { transform: none; }
     .cal-day.has-event { background: #eff6ff; border-color: #93c5fd; }
     .cal-day.has-feriado { background: #fef2f2; border-color: #fca5a5; }
-    .cal-day-num { font-weight: 700; font-size: 0.82rem; }
-    .cal-icons { margin-top: 3px; font-size: 0.78rem; line-height: 1.2; }
+    .cal-day-num { font-weight: 700; font-size: 0.8rem; }
+    .cal-icons { margin-top: 2px; font-size: 0.72rem; }
 
-    /* Cards de alunos (Visão do Professor) */
     .aluno-item {
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 15px;
-      margin-bottom: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      transition: transform 0.12s ease, box-shadow 0.16s ease;
-    }
-    .aluno-item:hover {
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-card);
     }
     .aluno-item.status-verde {
-      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
-      border-color: #22c55e;
-      color: #14532d;
+      border-color: #86efac;
+      background: #f0fdf4;
     }
     .aluno-item.status-vermelho {
-      background: linear-gradient(135deg, #fff1f2 0%, #fee2e2 100%);
-      border-color: #f87171;
-      color: #7f1d1d;
+      border-color: #fda4af;
+      background: #fff1f2;
     }
     .aluno-item.status-amarelo {
-      background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%);
-      border-color: #eab308;
-      color: #713f12;
+      border-color: #fcd34d;
+      background: #fffbeb;
+    }
+    .aluno-item.status-verde .badge {
+      background: var(--green-pill);
+      color: #ffffff;
+    }
+    .aluno-item.status-vermelho .badge {
+      background: var(--rose-pill);
+      color: #ffffff;
+    }
+    .aluno-item.status-amarelo .badge {
+      background: var(--amber-pill);
+      color: #ffffff;
     }
 
     .arvore-box {
       background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 10px;
     }
     .grupo-checks {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 7px;
+      margin-top: 6px;
     }
     .check-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       background: #fff;
-      border: 1.5px solid #dbe4f0;
-      border-radius: var(--radius-pill);
-      padding: 8px 13px;
-      font-size: 0.85rem;
-      font-weight: 500;
+      border: 1px solid #dbe4f0;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
       cursor: pointer;
-      user-select: none;
-      transition: border-color 0.14s ease, background 0.14s ease;
-    }
-    .check-pill:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
     }
     .check-pill input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       margin: 0;
-      accent-color: var(--primary);
+    }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: var(--shadow-float);
+      z-index: 90;
+    }
+    .dock-item {
+      background: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+      color: #64748b !important;
+      padding: 6px 10px !important;
+      font-size: 1.05rem;
+      border-radius: 12px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .dock-item span {
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+    .dock-item.active {
+      color: var(--blue) !important;
+      background: #eff6ff !important;
     }
 
     .hidden { display: none !important; }
@@ -630,18 +680,15 @@
 
 <div class="container">
 
-  <div class="brand-bar">
-    <div class="brand-logo">🏫</div>
-    <div class="brand-text">
-      <span class="brand-name">Mundo do Saber</span>
-      <span class="brand-sub">Agenda Escolar</span>
-    </div>
+  <div class="school-masthead">
+    <div class="school-masthead-title">🏫 Mundo do Saber</div>
+    <div class="school-masthead-sub">Agenda Escolar</div>
   </div>
 
   <!-- ===================== TELA DE ACESSO POR CPF ===================== -->
   <div id="telaLogin" class="card login-box">
-    <h1>Bem-vindo(a)!</h1>
-    <p class="muted">Digite seu CPF cadastrado pela diretoria para acessar a agenda <strong>Mundo do Saber</strong>.</p>
+    <h1>Acessar Agenda Escolar</h1>
+    <p class="muted">Digite seu CPF cadastrado pela diretoria para entrar em <strong>Mundo do Saber</strong>.</p>
 
     <label for="inputCpf">CPF</label>
     <input
@@ -658,17 +705,65 @@
 
   <!-- ===================== ÁREA AUTENTICADA ===================== -->
   <div id="telaApp" class="hidden">
-    <div class="card topbar">
-      <div>
-        <strong id="headerNome">Usuário</strong>
-        <span id="headerRole" class="badge">Perfil</span>
-        <div id="headerCpf" class="muted"></div>
+
+    <div class="greeting-card">
+      <div class="greeting-role-line">
+        <span class="greeting-role-left">🏫 Mundo do Saber — <span id="headerRole">Perfil</span> • <span id="headerCpf"></span></span>
+        <button type="button" class="secondary small" onclick="sair()">Sair</button>
       </div>
-      <button type="button" class="secondary small" onclick="sair()">Sair / Trocar CPF</button>
+      <h1 class="greeting-name">Olá, <span id="headerNome">Usuário</span> 👋</h1>
     </div>
 
     <!-- ===================== PAINEL DO DIRETOR ===================== -->
     <div id="painelDiretor" class="hidden">
+
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-label">Total Alunos</div>
+          <div id="statTotalAlunos" class="metric-val">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Professores</div>
+          <div id="statTotalProfessores" class="metric-val">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Turmas</div>
+          <div id="statTotalTurmas" class="metric-val">0</div>
+        </div>
+      </div>
+
+      <div class="menu-action-card" onclick="abrirAbaDiretor('dirTurmas')">
+        <div class="menu-action-left">
+          <div class="menu-icon-box">👥</div>
+          <div class="menu-action-title">Nova Turma & Vínculos</div>
+        </div>
+        <div class="menu-chevron">&gt;</div>
+      </div>
+
+      <div class="menu-action-card" onclick="abrirAbaDiretor('dirAlunos')">
+        <div class="menu-action-left">
+          <div class="menu-icon-box">👤+</div>
+          <div class="menu-action-title">Cadastrar Aluno</div>
+        </div>
+        <div class="menu-chevron">&gt;</div>
+      </div>
+
+      <div class="menu-action-card" onclick="abrirAbaDiretor('dirAvisos')">
+        <div class="menu-action-left">
+          <div class="menu-icon-box">📣</div>
+          <div class="menu-action-title">Publicar Aviso</div>
+        </div>
+        <div class="menu-chevron">&gt;</div>
+      </div>
+
+      <div class="menu-action-card" onclick="abrirAbaDiretor('dirCardapio')">
+        <div class="menu-action-left">
+          <div class="menu-icon-box">🍽️</div>
+          <div class="menu-action-title">Cardápio do Mês</div>
+        </div>
+        <div class="menu-chevron">&gt;</div>
+      </div>
+
       <div class="tabs">
         <button type="button" class="tab-btn active" onclick="abrirAbaDiretor('dirTurmas', this)">Turmas & Vínculos</button>
         <button type="button" class="tab-btn" onclick="abrirAbaDiretor('dirProfessores', this)">Professores</button>
@@ -697,7 +792,7 @@
         <button type="button" class="full" onclick="diretorCriarTurma()">Criar Turma</button>
         <div id="msgDirTurma" class="ok"></div>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
 
         <h2>Vincular Professor à Turma</h2>
         <div class="grid-2">
@@ -713,7 +808,7 @@
         <button type="button" class="full" onclick="diretorVincularProfessor()">Vincular Professor</button>
         <div id="msgDirVinc" class="ok"></div>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
         <h3>Turmas Cadastradas</h3>
         <div id="listaTurmasDiretor" class="muted">Carregando...</div>
       </div>
@@ -759,14 +854,14 @@
       <!-- 3. ABA ALUNOS E PAIS -->
       <div id="dirAlunos" class="card hidden">
         <h2>Cadastrar Novo Aluno (Matrícula Automática)</h2>
-        <p class="muted">Ao salvar, o sistema gera automaticamente o número de matrícula único do aluno e exige pelo menos 1 responsável completo.</p>
+        <p class="muted">Gera matrícula automática e exige pelo menos 1 responsável completo.</p>
         <div class="grid-3">
           <div>
             <label for="dirNomeAluno">Nome do Aluno *</label>
-            <input id="dirNomeAluno" placeholder="Nome completo da criança" oninput="formatarCapitalizacaoInput(this)" />
+            <input id="dirNomeAluno" placeholder="Nome completo" oninput="formatarCapitalizacaoInput(this)" />
           </div>
           <div>
-            <label for="dirNascAluno">Data de Nascimento * (DD/MM/AAAA)</label>
+            <label for="dirNascAluno">Nascimento * (DD/MM/AAAA)</label>
             <input id="dirNascAluno" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="aplicarMascaraData(this)" />
           </div>
           <div>
@@ -777,11 +872,11 @@
         <label for="dirSelTurmaAluno">Turma *</label>
         <select id="dirSelTurmaAluno"></select>
 
-        <h3 style="margin-top:14px;">Responsável 1 — Pai</h3>
+        <h3>Responsável 1 — Pai</h3>
         <div class="grid-3">
           <div>
             <label for="dirNomePai">Nome do Pai</label>
-            <input id="dirNomePai" placeholder="Nome completo do pai" oninput="formatarCapitalizacaoInput(this)" />
+            <input id="dirNomePai" placeholder="Nome do pai" oninput="formatarCapitalizacaoInput(this)" />
           </div>
           <div>
             <label for="dirCpfPai">CPF do Pai</label>
@@ -793,11 +888,11 @@
           </div>
         </div>
 
-        <h3 style="margin-top:14px;">Responsável 2 — Mãe</h3>
+        <h3>Responsável 2 — Mãe</h3>
         <div class="grid-3">
           <div>
             <label for="dirNomeMae">Nome da Mãe</label>
-            <input id="dirNomeMae" placeholder="Nome completo da mãe" oninput="formatarCapitalizacaoInput(this)" />
+            <input id="dirNomeMae" placeholder="Nome da mãe" oninput="formatarCapitalizacaoInput(this)" />
           </div>
           <div>
             <label for="dirCpfMae">CPF da Mãe</label>
@@ -815,9 +910,7 @@
 
       <!-- 4. ABA CADASTRO ALUNO -->
       <div id="dirFichaAluno" class="card hidden">
-        <h2>Cadastro Completo do Aluno (Ficha Espelho)</h2>
-        <p class="muted">Selecione primeiro a turma, depois escolha o aluno ou exiba todos os cadastros da turma em cascata.</p>
-
+        <h2>Cadastro Completo do Aluno</h2>
         <div class="grid-2">
           <div>
             <label for="selFichaTurma">1. Selecione a Turma</label>
@@ -829,29 +922,28 @@
           </div>
         </div>
 
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="margin-top:10px;">
           <button type="button" class="secondary small" onclick="alternarCascataTurma()">📋 Mostrar Todos da Turma em Cascata</button>
         </div>
 
-        <div id="boxCascataTurma" class="hidden" style="margin-top:14px;"></div>
+        <div id="boxCascataTurma" class="hidden" style="margin-top:12px;"></div>
 
-        <div id="boxDetalhesFichaAluno" class="hidden" style="margin-top:14px;">
+        <div id="boxDetalhesFichaAluno" class="hidden" style="margin-top:12px;">
           <div class="list-item" style="background:#f8fafc;">
-            <div><strong>Matrícula Nº:</strong> <span id="fichaMatricula" class="badge"></span> • <strong>Turma:</strong> <span id="fichaTurmaAluno"></span> • <strong>Nascimento:</strong> <span id="fichaNascAluno"></span></div>
+            <div><strong>Matrícula:</strong> <span id="fichaMatricula" class="badge"></span> • <strong>Turma:</strong> <span id="fichaTurmaAluno"></span> • <strong>Nasc.:</strong> <span id="fichaNascAluno"></span></div>
             <div style="margin-top:8px;">
-              <label for="fichaEditarNomeAluno">Nome do Aluno (da Matrícula — Editável)</label>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input id="fichaEditarNomeAluno" style="flex:1;min-width:200px;" oninput="formatarCapitalizacaoInput(this)" />
-                <button type="button" class="secondary small" onclick="salvarNomeAlunoEditado()">Salvar Nome</button>
+              <label for="fichaEditarNomeAluno">Nome do Aluno (Editável)</label>
+              <div style="display:flex;gap:8px;">
+                <input id="fichaEditarNomeAluno" oninput="formatarCapitalizacaoInput(this)" />
+                <button type="button" class="secondary small" onclick="salvarNomeAlunoEditado()">Salvar</button>
               </div>
             </div>
           </div>
 
-          <div class="list-item" style="background:#ffffff;">
+          <div class="list-item">
             <h3>Cadastro Preenchido pelos Pais / Responsáveis</h3>
             <div id="fichaResumoEmergenciaDetalhado"></div>
           </div>
-
           <div id="msgFichaAluno" class="ok"></div>
         </div>
       </div>
@@ -884,7 +976,7 @@
 
         <div id="boxAvisoTurmaResumo" class="list-item hidden" style="background:#eff6ff;margin-top:10px;">
           <strong>Turma selecionada:</strong> <span id="textoTurmaAvisoSelecionada">Nenhuma</span>
-          <button type="button" class="secondary small" style="margin-left:8px;" onclick="abrirModalAvisoTurma()">Alterar Turma / Texto</button>
+          <button type="button" class="secondary small" style="margin-left:8px;" onclick="abrirModalAvisoTurma()">Alterar</button>
         </div>
 
         <div id="boxAvisoDatas" class="grid-2 hidden">
@@ -899,16 +991,16 @@
         </div>
 
         <label for="avisoTitulo">Título do Aviso</label>
-        <input id="avisoTitulo" placeholder="Ex: Passeio ao Parque / Trazer Fantasia" />
+        <input id="avisoTitulo" placeholder="Ex: Festa da Família" />
 
         <label for="avisoMensagem">Descrição do Aviso</label>
-        <textarea id="avisoMensagem" placeholder="Escreva o comunicado para os pais e professores..."></textarea>
+        <textarea id="avisoMensagem" placeholder="Escreva o comunicado..."></textarea>
 
         <button type="button" class="full" onclick="publicarAviso()">Publicar Aviso no Mural</button>
         <div id="msgAviso" class="ok"></div>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
-        <h3>Mural Ativo (Separado por Tipo)</h3>
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
+        <h3>Mural Ativo</h3>
         <div id="muralDiretorContainer"></div>
       </div>
 
@@ -927,8 +1019,8 @@
             </select>
           </div>
           <div>
-            <label for="evTitulo">Título do Evento / Aniversariante</label>
-            <input id="evTitulo" placeholder="Ex: Festa Junina / Aniversário da Luna" oninput="formatarCapitalizacaoInput(this)" />
+            <label for="evTitulo">Título</label>
+            <input id="evTitulo" placeholder="Ex: Festa Junina" oninput="formatarCapitalizacaoInput(this)" />
           </div>
         </div>
         <div class="grid-2">
@@ -941,76 +1033,72 @@
             <input id="evFim" type="date" />
           </div>
         </div>
-        <label for="evDesc">Detalhes do Evento</label>
+        <label for="evDesc">Detalhes</label>
         <textarea id="evDesc" placeholder="Horário, local, orientações..."></textarea>
         <button type="button" class="full" onclick="salvarEventoAbaEventos()">Publicar Evento</button>
         <div id="msgEvento" class="ok"></div>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
-        <h3>Eventos e Aniversários Cadastrados</h3>
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0;" />
+        <h3>Eventos e Aniversários</h3>
         <div id="listaEventosAba"></div>
       </div>
 
       <!-- 7. ABA CARDÁPIO MENSAL -->
       <div id="dirCardapio" class="card hidden">
         <h2>Cardápio Mensal por Turma</h2>
-
         <div class="list-item" style="background:#f8fafc;">
-          <h3>Banco de Alimentos e Combinações (Ordem Alfabética)</h3>
-          <p class="muted">Os alimentos e combinações cadastrados no banco já aparecem automaticamente para seleção no cardápio abaixo. Você também pode adicionar novos itens, montar combinações, editar ou excluir.</p>
-
+          <h3>Banco de Alimentos e Combinações</h3>
           <div class="grid-2">
             <div>
-              <label for="novoAlimentoNome">Alimento Único ou Combinação</label>
+              <label for="novoAlimentoNome">Alimento ou Combinação</label>
               <input id="novoAlimentoNome" placeholder="Ex: Pão ou Biscoito + Suco de Uva" oninput="formatarCapitalizacaoInput(this)" />
             </div>
             <div>
-              <label for="selItemCombinar">Ou montar Combinação com itens existentes</label>
+              <label for="selItemCombinar">Combinar existente</label>
               <div style="display:flex;gap:6px;">
                 <select id="selItemCombinar"></select>
                 <button type="button" class="secondary small" onclick="acrescentarNaCombinacao()">+ Combinar</button>
               </div>
             </div>
           </div>
-          <button type="button" class="full" onclick="adicionarAlimentoCatalogo()">Salvar Alimento / Combinação</button>
+          <button type="button" class="full" onclick="adicionarAlimentoCatalogo()">Salvar Item</button>
           <div id="msgAlimento" class="ok"></div>
-
           <div id="listaAlimentosChips" style="margin-top:10px;"></div>
         </div>
 
         <div class="list-item" style="background:#f8fafc;">
-          <h3>Horários Padrão das Refeições no Mês</h3>
+          <h3>Horários Padrão das Refeições</h3>
           <div class="grid-4">
             <div>
-              <label>Colação (Início / Fim)</label>
+              <label>Colação</label>
               <div style="display:flex;gap:4px;">
                 <input id="hrColacaoIni" value="07:30" />
                 <input id="hrColacaoFim" value="08:00" />
               </div>
             </div>
             <div>
-              <label>Almoço (Início / Fim)</label>
+              <label>Almoço</label>
               <div style="display:flex;gap:4px;">
                 <input id="hrAlmocoIni" value="11:00" />
                 <input id="hrAlmocoFim" value="12:00" />
               </div>
             </div>
             <div>
-              <label>Sobremesa (Início / Fim)</label>
+              <label>Sobremesa</label>
               <div style="display:flex;gap:4px;">
                 <input id="hrSobremesaIni" value="12:00" />
                 <input id="hrSobremesaFim" value="12:20" />
               </div>
             </div>
             <div>
-              <label>Janta (Início / Fim)</label>
+              <label>Janta</label>
               <div style="display:flex;gap:4px;">
                 <input id="hrJantaIni" value="16:00" />
                 <input id="hrJantaFim" value="16:40" />
               </div>
             </div>
           </div>
-          <button type="button" class="secondary small" style="margin-top:10px;" onclick="salvarHorariosPadraoCardapio()">Salvar Horários Padrão</button>
+          <button type="button" class="secondary small" style="margin-top:8px;" onclick="salvarHorariosPadraoCardapio()">Salvar Horários</button>
           <span id="msgHorariosCardapio" class="ok" style="margin-left:8px;"></span>
         </div>
 
@@ -1046,7 +1134,7 @@
           <table class="cardapio-tbl">
             <thead>
               <tr>
-                <th style="width:110px;">Data</th>
+                <th style="width:100px;">Data</th>
                 <th id="thColacao">Colação</th>
                 <th id="thAlmoco">Almoço</th>
                 <th id="thSobremesa">Sobremesa</th>
@@ -1056,119 +1144,79 @@
             <tbody id="tbodyCardapioMensal"></tbody>
           </table>
         </div>
-
         <button type="button" class="full" onclick="salvarCardapioMensalCompleto()">Salvar Cardápio do Mês</button>
         <div id="msgCardapioMensal" class="ok"></div>
       </div>
 
       <!-- 8. ABA CALENDÁRIO ESCOLAR -->
       <div id="dirCalendario" class="card hidden">
-        <h2>Calendário Escolar 2027 (Feriados Nacionais e RJ)</h2>
+        <h2>Calendário Escolar 2027</h2>
         <div class="cal-header">
-          <button type="button" class="secondary small" onclick="mudarMes(-1)">◀ Anterior</button>
+          <button type="button" class="secondary small" onclick="mudarMes(-1)">◀</button>
           <strong id="calMesAno">Mês / Ano</strong>
-          <button type="button" class="secondary small" onclick="mudarMes(1)">Próximo ▶</button>
+          <button type="button" class="secondary small" onclick="mudarMes(1)">▶</button>
         </div>
         <div class="cal-grid">
-          <div class="cal-dow">Dom</div>
-          <div class="cal-dow">Seg</div>
-          <div class="cal-dow">Ter</div>
-          <div class="cal-dow">Qua</div>
-          <div class="cal-dow">Qui</div>
-          <div class="cal-dow">Sex</div>
-          <div class="cal-dow">Sáb</div>
+          <div class="cal-dow">Dom</div><div class="cal-dow">Seg</div><div class="cal-dow">Ter</div>
+          <div class="cal-dow">Qua</div><div class="cal-dow">Qui</div><div class="cal-dow">Sex</div><div class="cal-dow">Sáb</div>
         </div>
-        <div id="calDiasGrid" class="cal-grid" style="margin-top:6px;"></div>
-        <div id="calDetalheDia" class="list-item hidden" style="margin-top:12px;background:#f8fafc;"></div>
+        <div id="calDiasGrid" class="cal-grid" style="margin-top:5px;"></div>
+        <div id="calDetalheDia" class="list-item hidden" style="margin-top:10px;background:#f8fafc;"></div>
       </div>
 
       <!-- 9. ABA GERENCIAMENTO ESCOLAR -->
       <div id="dirGestao" class="card hidden">
         <h2>Gerenciamento Escolar</h2>
-        <div class="grid-3">
-          <div class="stat-box">
-            <div id="statTotalAlunos" class="stat-num">0</div>
-            <div class="muted">Alunos Matriculados</div>
-          </div>
-          <div class="stat-box">
-            <div id="statTotalProfessores" class="stat-num">0</div>
-            <div class="muted">Professores Ativos</div>
-          </div>
-          <div class="stat-box">
-            <div id="statTotalTurmas" class="stat-num">0</div>
-            <div class="muted">Turmas Cadastradas</div>
-          </div>
-        </div>
-
-        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
         <h3>Resumo por Turma</h3>
         <div id="gestaoResumoTurmas"></div>
-
-        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+        <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;" />
         <h3>Consultar Alunos de uma Turma</h3>
-        <label for="gestaoSelTurma">Selecione a Turma</label>
         <select id="gestaoSelTurma" onchange="gestaoListarAlunosDaTurma()"></select>
-        <div id="gestaoListaAlunosTurma" style="margin-top:12px;"></div>
+        <div id="gestaoListaAlunosTurma" style="margin-top:10px;"></div>
       </div>
     </div>
 
     <!-- ===================== PAINEL DO PROFESSOR ===================== -->
     <div id="painelProfessor" class="hidden">
       <div class="card">
-        <h2>Agenda Diária — Seleção de Turma e Alunos</h2>
-        <p class="muted">🟢 Agenda preenchida hoje • 🔴 Pendente hoje • 🟡 Recado/aviso do responsável</p>
-
-        <div class="grid-2">
-          <div>
-            <label for="profSelTurma">Turma Vinculada ao Seu CPF</label>
-            <select id="profSelTurma" onchange="professorAoSelecionarTurma()"></select>
-          </div>
-          <div>
-            <label>Data do Registro (Sempre Data Atual)</label>
-            <input id="profDataHojeBr" type="text" readonly style="background:#f1f5f9;font-weight:700;" />
-          </div>
-        </div>
-
-        <h3 style="margin-top:14px;">Alunos da Turma</h3>
-        <div id="profListaAlunosCards" class="muted">Selecione uma turma para listar os alunos.</div>
+        <label for="profSelTurma">Turma</label>
+        <select id="profSelTurma" onchange="professorAoSelecionarTurma()"></select>
+        <div class="muted" style="margin-top:6px;">Data de hoje: <strong id="profDataHojeBr"></strong></div>
       </div>
+
+      <div id="profListaAlunosCards"></div>
 
       <div id="profBoxFormularioAluno" class="card hidden">
         <div class="topbar">
           <div>
             <h2 id="profTituloAlunoSelecionado" style="margin:0;">Aluno</h2>
-            <div id="profStatusLeituraPai" class="muted" style="margin-top:4px;"></div>
+            <div id="profStatusLeituraPai" class="muted" style="margin-top:3px;"></div>
           </div>
-          <button type="button" class="secondary small" style="color:var(--err);" onclick="professorExcluirAgendaHoje()">
-            Excluir Agenda de Hoje
-          </button>
+          <button type="button" class="secondary small" style="color:var(--err);" onclick="professorExcluirAgendaHoje()">✕</button>
         </div>
 
         <div class="arvore-box">
-          <h3>Comportamento (marque apenas 1 opção por item)</h3>
-
+          <h3>Comportamento (1 opção por item)</h3>
           <label>Alimentação</label>
           <div class="grupo-checks">
-            <label class="check-pill"><input type="checkbox" name="chkAlim" value="Boa" onchange="marcarExclusivo('chkAlim', this)" /> Boa</label>
+            <label class="check-pill"><input type="checkbox" name="chkAlim" value="Boa" onchange="marcarExclusivo('chkAlim', this)" /> Boa 🍎</label>
             <label class="check-pill"><input type="checkbox" name="chkAlim" value="Regular" onchange="marcarExclusivo('chkAlim', this)" /> Regular</label>
           </div>
-
           <label>Repouso</label>
           <div class="grupo-checks">
-            <label class="check-pill"><input type="checkbox" name="chkRep" value="Dormiu" onchange="marcarExclusivo('chkRep', this)" /> Dormiu</label>
+            <label class="check-pill"><input type="checkbox" name="chkRep" value="Dormiu" onchange="marcarExclusivo('chkRep', this)" /> Dormiu 😴</label>
             <label class="check-pill"><input type="checkbox" name="chkRep" value="Não Dormiu" onchange="marcarExclusivo('chkRep', this)" /> Não Dormiu</label>
           </div>
-
           <label>Socialização</label>
           <div class="grupo-checks">
             <label class="check-pill"><input type="checkbox" name="chkSoc" value="Boa" onchange="marcarExclusivo('chkSoc', this)" /> Boa</label>
             <label class="check-pill"><input type="checkbox" name="chkSoc" value="Regular" onchange="marcarExclusivo('chkSoc', this)" /> Regular</label>
-            <label class="check-pill"><input type="checkbox" name="chkSoc" value="Excelente" onchange="marcarExclusivo('chkSoc', this)" /> Excelente</label>
+            <label class="check-pill"><input type="checkbox" name="chkSoc" value="Excelente" onchange="marcarExclusivo('chkSoc', this)" /> Excelente ⭐</label>
           </div>
         </div>
 
         <div class="arvore-box">
-          <h3>Eventualmente (pode marcar mais de 1 opção)</h3>
+          <h3>Eventualmente (múltipla escolha)</h3>
           <div class="grupo-checks">
             <label class="check-pill"><input type="checkbox" name="chkEvent" value="Febre" /> Febre</label>
             <label class="check-pill"><input type="checkbox" name="chkEvent" value="Vômito" /> Vômito</label>
@@ -1180,8 +1228,7 @@
             <label class="check-pill"><input type="checkbox" name="chkEvent" id="chkEventOutro" value="Outro" onchange="toggleEventOutro()" /> Outro</label>
           </div>
           <div id="boxEventOutro" class="hidden" style="margin-top:8px;">
-            <label for="profEventOutroTexto">Descreva o evento ("Outro")</label>
-            <input id="profEventOutroTexto" placeholder="Descreva o ocorrido..." />
+            <input id="profEventOutroTexto" placeholder="Descreva o evento..." />
           </div>
         </div>
 
@@ -1189,9 +1236,9 @@
           <h3>Medicamentos</h3>
           <div class="grid-2">
             <div>
-              <label for="profSelMedicamento">Medicamentos Pediátricos Comuns</label>
+              <label for="profSelMedicamento">Medicamento</label>
               <select id="profSelMedicamento" onchange="toggleMedOutro()">
-                <option value="">-- Nenhum medicamento aplicado --</option>
+                <option value="">-- Nenhum --</option>
                 <option value="Dipirona Infantil">Dipirona Infantil</option>
                 <option value="Paracetamol Infantil">Paracetamol Infantil</option>
                 <option value="Ibuprofeno Infantil">Ibuprofeno Infantil</option>
@@ -1199,22 +1246,21 @@
                 <option value="Soro Fisiológico Nasal">Soro Fisiológico Nasal</option>
                 <option value="Pomada Para Assaduras">Pomada Para Assaduras</option>
                 <option value="Antitérmico / Analgésico Prescrito">Antitérmico / Analgésico Prescrito</option>
-                <option value="OUTRO">Outro (descrever abaixo)</option>
+                <option value="OUTRO">Outro</option>
               </select>
             </div>
             <div>
-              <label for="profDoseMedicamento">Dose do Medicamento</label>
-              <input id="profDoseMedicamento" placeholder="Ex: 15 gotas ou 5 ml" />
+              <label for="profDoseMedicamento">Dose</label>
+              <input id="profDoseMedicamento" placeholder="Ex: 15 gotas" />
             </div>
           </div>
           <div id="boxMedOutro" class="hidden" style="margin-top:8px;">
-            <label for="profMedOutroTexto">Descreva o Medicamento</label>
-            <input id="profMedOutroTexto" placeholder="Nome do medicamento..." />
+            <input id="profMedOutroTexto" placeholder="Descreva o medicamento..." />
           </div>
         </div>
 
         <div class="arvore-box">
-          <h3>Rotina e Ocorrências (pode marcar mais de 1 opção)</h3>
+          <h3>Rotina e Ocorrências</h3>
           <div class="grupo-checks">
             <label class="check-pill"><input type="checkbox" name="chkRotina" value="Tarefa realizada" /> Tarefa realizada</label>
             <label class="check-pill"><input type="checkbox" name="chkRotina" value="Falta de material" /> Falta de material</label>
@@ -1226,248 +1272,240 @@
         <div id="blocoFrutaSegunda" class="hidden">
           <div class="checkbox-row">
             <input type="checkbox" id="chkFrutaSegunda" onchange="toggleCampoFruta()" />
-            <label for="chkFrutaSegunda">Solicitar fruta para levar na segunda-feira</label>
+            <label for="chkFrutaSegunda">Solicitar fruta para segunda-feira</label>
           </div>
           <div id="campoNomeFruta" class="hidden">
-            <label for="profFrutaSolicitada">Qual fruta o aluno deve levar?</label>
-            <input id="profFrutaSolicitada" placeholder="Ex: Banana, Maçã ou Uva" />
+            <input id="profFrutaSolicitada" placeholder="Qual fruta?" style="margin-top:6px;" />
           </div>
         </div>
 
-        <label for="profObservacoes">Acontecimentos do Dia / Observações Adicionais</label>
-        <textarea id="profObservacoes" placeholder="Descreva algo que não esteja nas opções ou algum acontecimento do dia..."></textarea>
+        <label for="profObservacoes">Observação do Dia</label>
+        <textarea id="profObservacoes" placeholder="Acontecimentos do dia..."></textarea>
 
-        <button type="button" class="full" onclick="professorSalvarAgenda()">Liberar / Salvar Agenda Diária</button>
+        <button type="button" class="full" onclick="professorSalvarAgenda()">Salvar & Liberar Agenda</button>
         <div id="msgProfAgenda" class="ok"></div>
 
-        <div class="arvore-box" style="margin-top:16px;">
-          <h3>Histórico de Agendas Anteriores do Aluno</h3>
-          <p class="muted">Selecione uma data anterior para consultar o que foi preenchido naquele dia.</p>
-          <select id="profSelDataHistorico" onchange="professorMostrarAgendaHistoricoSelecionada()">
-            <option value="">Carregando histórico...</option>
-          </select>
-          <div id="profDetalheHistoricoDia" style="margin-top:10px;"></div>
+        <div class="arvore-box" style="margin-top:14px;">
+          <h3>Histórico de Agendas Anteriores</h3>
+          <select id="profSelDataHistorico" onchange="professorMostrarAgendaHistoricoSelecionada()"></select>
+          <div id="profDetalheHistoricoDia" style="margin-top:8px;"></div>
         </div>
       </div>
 
       <div class="card">
-        <h3>Mural de Avisos e Eventos</h3>
+        <h3>Mural da Escola</h3>
         <div id="muralProfessorContainer"></div>
       </div>
     </div>
 
     <!-- ===================== PAINEL DO PAI ===================== -->
     <div id="painelPai" class="hidden">
-      <div class="card">
-        <h2>Meus Filhos</h2>
-        <p class="muted">Selecione um filho para acessar Cadastro Aluno, Agenda Aluno e Avisos e Comunicados.</p>
-        <div id="listaFilhosPai">Carregando...</div>
-      </div>
+      <div id="listaFilhosPai">Carregando...</div>
 
-      <div id="paiMenuFilhoSelecionado" class="card hidden">
-        <div class="topbar">
-          <div>
-            <h2 id="paiNomeFilhoAtivo" style="margin:0;">Filho</h2>
-            <div id="paiInfoBasicaFilho" class="muted"></div>
-          </div>
-        </div>
+      <div id="paiMenuFilhoSelecionado" class="hidden">
+        <div class="card">
+          <strong id="paiNomeFilhoAtivo">Filho</strong>
+          <div id="paiInfoBasicaFilho" class="muted"></div>
 
-        <div class="tabs" style="margin-top:12px;">
-          <button type="button" class="tab-btn active" onclick="paiAbrirAba('paiAbaAgenda', this)">Agenda Aluno</button>
-          <button type="button" class="tab-btn" onclick="paiAbrirAba('paiAbaCadastro', this)">Cadastro Aluno</button>
-          <button type="button" class="tab-btn" onclick="paiAbrirAba('paiAbaAvisos', this)">Avisos e Comunicados</button>
-        </div>
-
-        <div id="paiAbaAgenda">
-          <div id="conteudoDetalheAgenda"></div>
-          <div id="statusLeituraPaiConfirmada" class="ok" style="margin-top:8px;"></div>
-
-          <div class="arvore-box" style="margin-top:14px;">
-            <h3>Comunicação Diária com o Professor (Somente Hoje — Não Excluível)</h3>
-            <p class="muted">Informe algo que aconteceu durante a noite (febre, sono, recado, esquecimento do dia anterior). O professor apenas visualiza na lista de notificações do aluno.</p>
-            <label for="paiInteracaoTexto">Anotação / Recado de Hoje para o Professor</label>
-            <textarea id="paiInteracaoTexto" placeholder="Ex: Teve febre leve às 2h da manhã, mas acordou bem. Esqueceu a garrafinha ontem..."></textarea>
-            <button type="button" class="full" onclick="paiSalvarRecadoDiarioAgenda()">Registrar Recado de Hoje</button>
-            <div id="msgPaiInteracaoAgenda" class="ok"></div>
+          <div class="tabs" style="margin-top:10px;">
+            <button type="button" class="tab-btn active" onclick="paiAbrirAba('paiAbaAgenda', this)">Agenda</button>
+            <button type="button" class="tab-btn" onclick="paiAbrirAba('paiAbaCadastro', this)">Ficha</button>
+            <button type="button" class="tab-btn" onclick="paiAbrirAba('paiAbaAvisos', this)">Mural</button>
           </div>
 
-          <div style="margin-top:14px;">
-            <h3>Histórico de Recados Enviados por Você</h3>
-            <div id="paiHistoricoRecadosDiarios">Carregando...</div>
-          </div>
-        </div>
+          <div id="paiAbaAgenda">
+            <div id="conteudoDetalheAgenda"></div>
+            <div id="statusLeituraPaiConfirmada" class="ok"></div>
 
-        <div id="paiAbaCadastro" class="hidden">
-          <h3>Dados Cadastrados pela Diretoria</h3>
-          <div class="grid-2">
-            <div>
-              <label>Nome do Aluno</label>
-              <input id="paiCadNomeAluno" readonly style="background:#f1f5f9;" />
+            <div class="card" style="margin-top:10px;padding:12px;">
+              <h3>Anotação para a Professora (Somente Hoje)</h3>
+              <textarea id="paiInteracaoTexto" placeholder="Enviar recado de hoje..."></textarea>
+              <button type="button" class="full" onclick="paiSalvarRecadoDiarioAgenda()">Registrar Recado</button>
+              <div id="msgPaiInteracaoAgenda" class="ok"></div>
             </div>
-            <div>
-              <label>Data de Nascimento</label>
-              <input id="paiCadNascAluno" readonly style="background:#f1f5f9;" />
+
+            <div class="card" style="margin-top:10px;padding:12px;">
+              <h3>Histórico de Recados</h3>
+              <div id="paiHistoricoRecadosDiarios"></div>
             </div>
           </div>
 
-          <h3 style="margin-top:14px;">Endereço (Informe o CEP primeiro)</h3>
-          <div class="grid-3">
-            <div>
-              <label for="paiCadCep">CEP</label>
-              <div style="display:flex;gap:6px;">
-                <input id="paiCadCep" placeholder="00000-000" inputmode="numeric" maxlength="9" oninput="aplicarMascaraCep(this)" />
-                <button type="button" class="secondary small" onclick="buscarCepViaCep()">Buscar CEP</button>
-              </div>
-            </div>
-            <div>
-              <label for="paiCadRua">Rua</label>
-              <input id="paiCadRua" placeholder="Rua / Logradouro" />
-            </div>
-            <div>
-              <label for="paiCadNumero">Número</label>
-              <input id="paiCadNumero" placeholder="Nº" />
-            </div>
-          </div>
-          <div class="grid-3">
-            <div>
-              <label for="paiCadComplemento">Complemento</label>
-              <input id="paiCadComplemento" placeholder="Apto, bloco, casa..." />
-            </div>
-            <div>
-              <label for="paiCadBairro">Bairro</label>
-              <input id="paiCadBairro" placeholder="Bairro" />
-            </div>
-            <div>
-              <label for="paiCadCidade">Cidade / UF</label>
-              <div style="display:flex;gap:6px;">
-                <input id="paiCadCidade" placeholder="Cidade" />
-                <input id="paiCadEstado" placeholder="UF" maxlength="2" style="max-width:65px;" />
-              </div>
-            </div>
-          </div>
-
-          <h3 style="margin-top:14px;">Responsáveis e Contato</h3>
-          <div class="grid-2">
-            <div>
-              <label for="paiCadNomePai">Nome do Pai</label>
-              <input id="paiCadNomePai" oninput="formatarCapitalizacaoInput(this)" />
-              <label for="paiCadTelPai">Telefone do Pai</label>
-              <input id="paiCadTelPai" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
-            </div>
-            <div>
-              <label for="paiCadNomeMae">Nome da Mãe</label>
-              <input id="paiCadNomeMae" oninput="formatarCapitalizacaoInput(this)" />
-              <label for="paiCadTelMae">Telefone da Mãe</label>
-              <input id="paiCadTelMae" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
-            </div>
-          </div>
-          <label for="paiCadEmail">E-mail dos Responsáveis</label>
-          <input id="paiCadEmail" type="email" placeholder="email@exemplo.com" />
-
-          <div class="arvore-box">
-            <h3>Emergência — Na ausência dos pais ou responsáveis, avisar a:</h3>
+          <div id="paiAbaCadastro" class="hidden">
             <div class="grid-2">
               <div>
-                <label for="paiEmerg1Nome">Contato de Emergência 1 — Nome</label>
-                <input id="paiEmerg1Nome" placeholder="Nome completo" oninput="formatarCapitalizacaoInput(this)" />
+                <label>Nome do Aluno</label>
+                <input id="paiCadNomeAluno" readonly style="background:#f1f5f9;" />
               </div>
               <div>
-                <label for="paiEmerg1Tel">Contato de Emergência 1 — Telefone</label>
-                <input id="paiEmerg1Tel" placeholder="(21) 99999-9999" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+                <label>Data de Nascimento</label>
+                <input id="paiCadNascAluno" readonly style="background:#f1f5f9;" />
               </div>
             </div>
+
+            <h3>Endereço (CEP primeiro)</h3>
+            <div class="grid-3">
+              <div>
+                <label for="paiCadCep">CEP</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="paiCadCep" placeholder="00000-000" inputmode="numeric" maxlength="9" oninput="aplicarMascaraCep(this)" />
+                  <button type="button" class="secondary small" onclick="buscarCepViaCep()">OK</button>
+                </div>
+              </div>
+              <div>
+                <label for="paiCadRua">Rua</label>
+                <input id="paiCadRua" />
+              </div>
+              <div>
+                <label for="paiCadNumero">Número</label>
+                <input id="paiCadNumero" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label for="paiCadComplemento">Complemento</label>
+                <input id="paiCadComplemento" />
+              </div>
+              <div>
+                <label for="paiCadBairro">Bairro</label>
+                <input id="paiCadBairro" />
+              </div>
+              <div>
+                <label for="paiCadCidade">Cidade / UF</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="paiCadCidade" />
+                  <input id="paiCadEstado" maxlength="2" style="max-width:60px;" />
+                </div>
+              </div>
+            </div>
+
+            <h3>Responsáveis e Contato</h3>
             <div class="grid-2">
               <div>
-                <label for="paiEmerg2Nome">Contato de Emergência 2 — Nome</label>
-                <input id="paiEmerg2Nome" placeholder="Nome completo" oninput="formatarCapitalizacaoInput(this)" />
+                <label for="paiCadNomePai">Nome do Pai</label>
+                <input id="paiCadNomePai" oninput="formatarCapitalizacaoInput(this)" />
+                <label for="paiCadTelPai">Telefone do Pai</label>
+                <input id="paiCadTelPai" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
               </div>
               <div>
-                <label for="paiEmerg2Tel">Contato de Emergência 2 — Telefone</label>
-                <input id="paiEmerg2Tel" placeholder="(21) 99999-9999" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+                <label for="paiCadNomeMae">Nome da Mãe</label>
+                <input id="paiCadNomeMae" oninput="formatarCapitalizacaoInput(this)" />
+                <label for="paiCadTelMae">Telefone da Mãe</label>
+                <input id="paiCadTelMae" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+              </div>
+            </div>
+            <label for="paiCadEmail">E-mail</label>
+            <input id="paiCadEmail" type="email" />
+
+            <div class="arvore-box">
+              <h3>Emergência — Na ausência dos pais ou responsáveis, avisar a:</h3>
+              <div class="grid-2">
+                <div>
+                  <label for="paiEmerg1Nome">Contato 1 — Nome</label>
+                  <input id="paiEmerg1Nome" oninput="formatarCapitalizacaoInput(this)" />
+                </div>
+                <div>
+                  <label for="paiEmerg1Tel">Contato 1 — Telefone</label>
+                  <input id="paiEmerg1Tel" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label for="paiEmerg2Nome">Contato 2 — Nome</label>
+                  <input id="paiEmerg2Nome" oninput="formatarCapitalizacaoInput(this)" />
+                </div>
+                <div>
+                  <label for="paiEmerg2Tel">Contato 2 — Telefone</label>
+                  <input id="paiEmerg2Tel" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+                </div>
+              </div>
+
+              <label for="paiPossuiAlergia">Possui alergia?</label>
+              <select id="paiPossuiAlergia" onchange="toggleCampoCondicional('paiPossuiAlergia', 'boxPaiDescAlergia')">
+                <option value="nao">Não</option>
+                <option value="sim">Sim</option>
+              </select>
+              <div id="boxPaiDescAlergia" class="hidden">
+                <label for="paiDescAlergia">Descreva a alergia</label>
+                <input id="paiDescAlergia" />
+              </div>
+
+              <label for="paiPossuiRestricaoAlim">Restrição alimentar?</label>
+              <select id="paiPossuiRestricaoAlim" onchange="toggleCampoCondicional('paiPossuiRestricaoAlim', 'boxPaiDescRestricaoAlim')">
+                <option value="nao">Não</option>
+                <option value="sim">Sim</option>
+              </select>
+              <div id="boxPaiDescRestricaoAlim" class="hidden">
+                <label for="paiDescRestricaoAlim">Descreva a restrição alimentar</label>
+                <input id="paiDescRestricaoAlim" />
               </div>
             </div>
 
-            <label for="paiPossuiAlergia">Possui alergia?</label>
-            <select id="paiPossuiAlergia" onchange="toggleCampoCondicional('paiPossuiAlergia', 'boxPaiDescAlergia')">
-              <option value="nao">Não</option>
-              <option value="sim">Sim</option>
-            </select>
-            <div id="boxPaiDescAlergia" class="hidden">
-              <label for="paiDescAlergia">Descreva a alergia</label>
-              <input id="paiDescAlergia" placeholder="Ex: Dipirona, poeira, picada de inseto..." />
+            <div class="arvore-box">
+              <h3>Pessoas autorizadas a me buscar:</h3>
+              <div class="grid-2">
+                <div>
+                  <label for="paiAut1Nome">Autorizado 1 — Nome</label>
+                  <input id="paiAut1Nome" oninput="formatarCapitalizacaoInput(this)" />
+                </div>
+                <div>
+                  <label for="paiAut1Cpf">Autorizado 1 — CPF</label>
+                  <input id="paiAut1Cpf" inputmode="numeric" maxlength="14" oninput="aplicarMascaraCpf(this)" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label for="paiAut2Nome">Autorizado 2 — Nome</label>
+                  <input id="paiAut2Nome" oninput="formatarCapitalizacaoInput(this)" />
+                </div>
+                <div>
+                  <label for="paiAut2Cpf">Autorizado 2 — CPF</label>
+                  <input id="paiAut2Cpf" inputmode="numeric" maxlength="14" oninput="aplicarMascaraCpf(this)" />
+                </div>
+              </div>
             </div>
 
-            <label for="paiPossuiRestricaoAlim">Restrição alimentar?</label>
-            <select id="paiPossuiRestricaoAlim" onchange="toggleCampoCondicional('paiPossuiRestricaoAlim', 'boxPaiDescRestricaoAlim')">
-              <option value="nao">Não</option>
-              <option value="sim">Sim</option>
-            </select>
-            <div id="boxPaiDescRestricaoAlim" class="hidden">
-              <label for="paiDescRestricaoAlim">Descreva a restrição alimentar</label>
-              <input id="paiDescRestricaoAlim" placeholder="Ex: Intolerância à lactose, glúten, amendoim..." />
+            <div class="arvore-box">
+              <h3>Pediatra</h3>
+              <div class="grid-2">
+                <div>
+                  <label for="paiCadPediatraNome">Nome do Pediatra</label>
+                  <input id="paiCadPediatraNome" oninput="formatarCapitalizacaoInput(this)" />
+                </div>
+                <div>
+                  <label for="paiCadPediatraTel">WhatsApp do Pediatra</label>
+                  <input id="paiCadPediatraTel" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
+                </div>
+              </div>
             </div>
+
+            <label for="paiObsCadastro">Observação</label>
+            <textarea id="paiObsCadastro"></textarea>
+
+            <button type="button" class="full" onclick="paiSalvarCadastroAluno()">Salvar Dados do Aluno</button>
+            <div id="msgPaiCadastro" class="ok"></div>
           </div>
 
-          <div class="arvore-box">
-            <h3>Pessoas autorizadas a me buscar:</h3>
-            <div class="grid-2">
-              <div>
-                <label for="paiAut1Nome">Pessoa Autorizada 1 — Nome</label>
-                <input id="paiAut1Nome" placeholder="Nome completo" oninput="formatarCapitalizacaoInput(this)" />
-              </div>
-              <div>
-                <label for="paiAut1Cpf">Pessoa Autorizada 1 — CPF</label>
-                <input id="paiAut1Cpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" oninput="aplicarMascaraCpf(this)" />
-              </div>
-            </div>
-            <div class="grid-2">
-              <div>
-                <label for="paiAut2Nome">Pessoa Autorizada 2 — Nome</label>
-                <input id="paiAut2Nome" placeholder="Nome completo" oninput="formatarCapitalizacaoInput(this)" />
-              </div>
-              <div>
-                <label for="paiAut2Cpf">Pessoa Autorizada 2 — CPF</label>
-                <input id="paiAut2Cpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" oninput="aplicarMascaraCpf(this)" />
-              </div>
-            </div>
+          <div id="paiAbaAvisos" class="hidden">
+            <h3>Enviar Comunicado para a Escola</h3>
+            <textarea id="paiRecadoTexto" placeholder="Escreva um comunicado..."></textarea>
+            <button type="button" class="full" onclick="paiEnviarRecadoEscola()">Enviar Comunicado</button>
+            <div id="msgPaiRecado" class="ok"></div>
+
+            <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;" />
+            <h3>Mural de Avisos e Comunicados</h3>
+            <div id="muralPaiContainer"></div>
           </div>
-
-          <div class="arvore-box">
-            <h3>Pediatra</h3>
-            <div class="grid-2">
-              <div>
-                <label for="paiCadPediatraNome">Nome do Pediatra</label>
-                <input id="paiCadPediatraNome" placeholder="Dr(a). Nome" oninput="formatarCapitalizacaoInput(this)" />
-              </div>
-              <div>
-                <label for="paiCadPediatraTel">WhatsApp do Pediatra</label>
-                <input id="paiCadPediatraTel" placeholder="(21) 99999-9999" inputmode="numeric" maxlength="15" oninput="aplicarMascaraTelefone(this)" />
-              </div>
-            </div>
-          </div>
-
-          <label for="paiObsCadastro">Observação</label>
-          <textarea id="paiObsCadastro" placeholder="Descreva uma observação importante sobre o cadastro ou cuidados do aluno..."></textarea>
-
-          <button type="button" class="full" onclick="paiSalvarCadastroAluno()">Salvar Dados do Aluno</button>
-          <div id="msgPaiCadastro" class="ok"></div>
-        </div>
-
-        <div id="paiAbaAvisos" class="hidden">
-          <h3>Enviar Comunicado / Recado para a Escola</h3>
-          <label for="paiRecadoTexto">Mensagem / Recado</label>
-          <textarea id="paiRecadoTexto" placeholder="Ex: Hoje o aluno precisará sair mais cedo ou trouxe medicamento..."></textarea>
-          <button type="button" class="full" onclick="paiEnviarRecadoEscola()">Enviar Comunicado</button>
-          <div id="msgPaiRecado" class="ok"></div>
-
-          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
-          <h3>Mural de Avisos e Comunicados</h3>
-          <div id="muralPaiContainer"></div>
         </div>
       </div>
     </div>
 
   </div>
+</div>
+
+<div class="bottom-dock" aria-label="Navegação rápida">
+  <button type="button" class="dock-item" onclick="irParaInicioApp()">🏠<span>Início</span></button>
+  <button type="button" class="dock-item active" onclick="irParaAgendaOuCalendario()">📅<span>Agenda</span></button>
+  <button type="button" class="dock-item" onclick="irParaMuralApp()">🔔<span>Mural</span></button>
 </div>
 
 <!-- MODAL POPUP PARA AVISO DE TURMA -->
@@ -1480,7 +1518,7 @@
     <textarea id="modalTextoAvisoTurma" placeholder="Digite o aviso para esta turma..."></textarea>
     <div class="grid-2">
       <button type="button" class="secondary full" onclick="fecharModalAvisoTurma()">Cancelar</button>
-      <button type="button" class="full" onclick="confirmarModalAvisoTurma()">Confirmar Seleção</button>
+      <button type="button" class="full" onclick="confirmarModalAvisoTurma()">Confirmar</button>
     </div>
   </div>
 </div>
@@ -3970,6 +4008,82 @@
       localStorage.removeItem(STORAGE_KEY);
     }
   })();
+</script>
+
+<script>
+  const _paiCarregarAgendaFilhoOrig = paiCarregarAgendaFilho;
+  paiCarregarAgendaFilho = async function(filho) {
+    await _paiCarregarAgendaFilhoOrig(filho);
+    const detEl = document.getElementById("conteudoDetalheAgenda");
+    if (!detEl) return;
+
+    const { data } = await supabaseClient
+      .from("agenda_diaria")
+      .select("*")
+      .eq("aluno_id", filho.id)
+      .order("data_referencia", { ascending: false })
+      .limit(1);
+
+    const ag = (data || [])[0];
+    if (!ag) return;
+
+    const evsTexto = [
+      ...(ag.eventualidades || []),
+      ...(ag.eventualidade_outro ? [`Outro: ${ag.eventualidade_outro}`] : [])
+    ].join(", ");
+
+    detEl.innerHTML = `
+      <div class="tres-colunas-pilares">
+        <div class="pilar-box">
+          <div class="pilar-titulo">Alimentação</div>
+          <div class="pilar-valor">${ag.comportamento_alimentacao || "-"} 🍎</div>
+        </div>
+        <div class="pilar-box">
+          <div class="pilar-titulo">Repouso</div>
+          <div class="pilar-valor">${ag.comportamento_repouso || "-"} 😴</div>
+        </div>
+        <div class="pilar-box">
+          <div class="pilar-titulo">Socialização</div>
+          <div class="pilar-valor">${ag.comportamento_socializacao || "-"} ⭐</div>
+        </div>
+      </div>
+
+      <div class="list-item">
+        <div class="muted">Mensagem da Professora • ${isoParaBr(ag.data_referencia)}</div>
+        <p style="margin-top:4px;font-weight:500;">${ag.observacoes || "Sem observações hoje."} 🎵</p>
+        ${evsTexto ? `<p class="muted" style="margin-top:6px;">Eventualmente: ${evsTexto}</p>` : ""}
+        ${ag.medicamento_nome ? `<p class="muted" style="margin-top:4px;">Medicamento: ${ag.medicamento_nome} (${ag.medicamento_dose || "sem dose"})</p>` : ""}
+        ${(ag.ocorrencias_rotina || []).length ? `<p class="muted" style="margin-top:4px;">Rotina: ${(ag.ocorrencias_rotina || []).join(", ")}</p>` : ""}
+      </div>
+
+      ${ag.pedir_fruta_segunda ? `<div class="alerta-fruta">🍎 Fruta para Segunda-feira: Levar ${ag.fruta_solicitada}</div>` : ""}
+    `;
+  };
+
+  function irParaInicioApp() {
+    if (!perfilAtual) return;
+    if (perfilAtual.role === "diretor") abrirAbaDiretor("dirTurmas");
+    if (perfilAtual.role === "pai") paiAbrirAba("paiAbaCadastro");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function irParaAgendaOuCalendario() {
+    if (!perfilAtual) return;
+    if (perfilAtual.role === "diretor") abrirAbaDiretor("dirCalendario");
+    if (perfilAtual.role === "pai") paiAbrirAba("paiAbaAgenda");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function irParaMuralApp() {
+    if (!perfilAtual) return;
+    if (perfilAtual.role === "diretor") abrirAbaDiretor("dirAvisos");
+    if (perfilAtual.role === "pai") paiAbrirAba("paiAbaAvisos");
+    const target = perfilAtual.role === "professor"
+      ? document.getElementById("muralProfessorContainer")
+      : null;
+    if (target) target.scrollIntoView({ behavior: "smooth" });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 </script>
 </body>
 </html>
