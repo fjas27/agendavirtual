@@ -973,6 +973,15 @@
 
         <button type="button" class="full" onclick="professorSalvarAgenda()">Liberar / Salvar Agenda Diária</button>
         <div id="msgProfAgenda" class="ok"></div>
+
+        <div class="arvore-box" style="margin-top:16px;">
+          <h3>Histórico de Agendas Anteriores do Aluno</h3>
+          <p class="muted">Selecione uma data anterior para consultar o que foi preenchido naquele dia.</p>
+          <select id="profSelDataHistorico" onchange="professorMostrarAgendaHistoricoSelecionada()">
+            <option value="">Carregando histórico...</option>
+          </select>
+          <div id="profDetalheHistoricoDia" style="margin-top:10px;"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -2860,18 +2869,15 @@
 
     listaEl.innerHTML = profAlunosTurma.map(al => {
       const listaAv = window.profAvisosPorAlunoMap[al.id] || [];
-      const qtdNaoLidos = listaAv.filter(x => !x.lido).length;
-      const qtdTotal = listaAv.length;
-      const temAvisoPai = qtdTotal > 0;
+      const naoLidos = listaAv.filter(x => !x.lido);
+      const qtdNaoLidos = naoLidos.length;
       const temAgendaHoje = Boolean(profAgendasHojeMap[al.id]);
 
       let corClasse = "status-vermelho";
       let rotulo = "Pendente hoje";
-      if (temAvisoPai) {
+      if (qtdNaoLidos > 0) {
         corClasse = "status-amarelo";
-        rotulo = qtdNaoLidos > 0
-          ? `${qtdNaoLidos} nova(s) notificação(ões) do responsável`
-          : `${qtdTotal} recado(s) do responsável`;
+        rotulo = `${qtdNaoLidos} nova(s) notificação(ões) do responsável`;
       } else if (temAgendaHoje) {
         corClasse = "status-verde";
         rotulo = "Agenda preenchida hoje";
@@ -2974,6 +2980,7 @@
       }
     }
 
+    await professorCarregarHistoricoAgendasAluno(aluno.id);
     const avisosAluno = (window.profAvisosPorAlunoMap && window.profAvisosPorAlunoMap[aluno.id]) || [];
     let painelRecados = document.getElementById("profPainelRecadosResponsavel");
     if (!painelRecados) {
@@ -2983,25 +2990,24 @@
       box.insertBefore(painelRecados, box.firstChild.nextSibling);
     }
 
-    if (avisosAluno.length === 0) {
-      painelRecados.innerHTML = "<h3>Recados / Notificações do Responsável</h3><p class='muted'>Nenhum recado enviado pelo responsável para este aluno.</p>";
+    const naoLidosAluno = avisosAluno.filter(av => !av.lido);
+    if (naoLidosAluno.length === 0) {
+      painelRecados.innerHTML = "<h3>Recados / Notificações do Responsável</h3><p class='muted'>Nenhuma notificação pendente de leitura para este aluno.</p>";
     } else {
-      painelRecados.innerHTML = `<h3>Recados / Notificações do Responsável (${avisosAluno.length})</h3>` + avisosAluno.map(av => `
+      painelRecados.innerHTML = `<h3>Novas Notificações do Responsável (${naoLidosAluno.length})</h3>` + naoLidosAluno.map(av => `
         <div class="list-item" style="background:#fffbeb;border-color:#f59e0b;">
-          <div><strong>${isoParaBr(av.data_inicio)}</strong> • ${av.lido ? "<span class='ok'>✓ Visualizado/Lido pelo professor</span>" : "<span class='err'>● Marcando como lido...</span>"}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>${isoParaBr(av.data_inicio)}</strong>
+            <button type="button" class="secondary small" onclick="professorConfirmarLeituraAviso('${av.id}', '${aluno.id}')">Confirmar Leitura</button>
+          </div>
           <p style="margin-top:6px;">${av.mensagem}</p>
         </div>
       `).join("");
 
-      for (const av of avisosAluno) {
-        if (!av.lido) {
-          await supabaseClient.rpc("professor_marcar_aviso_pai_lido", {
-            p_professor_cpf: perfilAtual.cpf,
-            p_aviso_id: av.id
-          });
-          av.lido = true;
-        }
+      for (const av of naoLidosAluno) {
+        await professorConfirmarLeituraAviso(av.id, aluno.id, false);
       }
+      await atualizarCardsAlunosProfessorSemFecharForm(aluno.id);
     }
   }
 
@@ -3084,6 +3090,157 @@
     }
 
     await professorAoSelecionarTurma();
+  }
+
+
+  window.profHistoricoAgendasAluno = [];
+
+  async function professorConfirmarLeituraAviso(avisoId, alunoId, recarregarLista = true) {
+    const { error } = await supabaseClient.rpc("professor_marcar_aviso_pai_lido", {
+      p_professor_cpf: limparDigitos(perfilAtual.cpf),
+      p_aviso_id: avisoId
+    });
+    if (error) {
+      alert("Erro ao confirmar leitura do aviso: " + error.message);
+      return;
+    }
+
+    const lista = (window.profAvisosPorAlunoMap && window.profAvisosPorAlunoMap[alunoId]) || [];
+    const item = lista.find(x => x.id === avisoId);
+    if (item) {
+      item.lido = true;
+      item.lido_em = new Date().toISOString();
+    }
+
+    if (recarregarLista) {
+      await atualizarCardsAlunosProfessorSemFecharForm(alunoId);
+      const restantes = lista.filter(x => !x.lido);
+      const painelRecados = document.getElementById("profPainelRecadosResponsavel");
+      if (painelRecados) {
+        if (restantes.length === 0) {
+          painelRecados.innerHTML = "<h3>Recados / Notificações do Responsável</h3><p class='muted'>Nenhuma notificação pendente de leitura para este aluno.</p>";
+        } else {
+          painelRecados.innerHTML = `<h3>Novas Notificações do Responsável (${restantes.length})</h3>` + restantes.map(av => `
+            <div class="list-item" style="background:#fffbeb;border-color:#f59e0b;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>${isoParaBr(av.data_inicio)}</strong>
+                <button type="button" class="secondary small" onclick="professorConfirmarLeituraAviso('${av.id}', '${alunoId}')">Confirmar Leitura</button>
+              </div>
+              <p style="margin-top:6px;">${av.mensagem}</p>
+            </div>
+          `).join("");
+        }
+      }
+    }
+  }
+
+  async function atualizarCardsAlunosProfessorSemFecharForm(alunoMantidoId = null) {
+    const turmaId = document.getElementById("profSelTurma").value;
+    const listaEl = document.getElementById("profListaAlunosCards");
+    if (!turmaId || !listaEl) return;
+
+    const hoje = hojeISO();
+    const [{ data: agendasHoje }, { data: avisosPais }] = await Promise.all([
+      supabaseClient.from("agenda_diaria").select("*").eq("turma_id", turmaId).eq("data_referencia", hoje),
+      supabaseClient.from("avisos").select("*").eq("turma_id", turmaId).eq("origem_responsavel", true).order("criado_em", { ascending: false })
+    ]);
+
+    profAgendasHojeMap = {};
+    (agendasHoje || []).forEach(ag => { profAgendasHojeMap[ag.aluno_id] = ag; });
+
+    window.profAvisosPorAlunoMap = {};
+    (avisosPais || []).forEach(av => {
+      if (!av.aluno_id) return;
+      if (!window.profAvisosPorAlunoMap[av.aluno_id]) window.profAvisosPorAlunoMap[av.aluno_id] = [];
+      window.profAvisosPorAlunoMap[av.aluno_id].push(av);
+    });
+
+    listaEl.innerHTML = profAlunosTurma.map(al => {
+      const listaAv = window.profAvisosPorAlunoMap[al.id] || [];
+      const qtdNaoLidos = listaAv.filter(x => !x.lido).length;
+      const temAgendaHoje = Boolean(profAgendasHojeMap[al.id]);
+
+      let corClasse = "status-vermelho";
+      let rotulo = "Pendente hoje";
+      if (qtdNaoLidos > 0) {
+        corClasse = "status-amarelo";
+        rotulo = `${qtdNaoLidos} nova(s) notificação(ões) do responsável`;
+      } else if (temAgendaHoje) {
+        corClasse = "status-verde";
+        rotulo = "Agenda preenchida hoje";
+      }
+
+      const bordaAtivo = alunoMantidoId === al.id ? "box-shadow:0 0 0 2px #0f172a;" : "";
+      return `
+        <div class="aluno-item ${corClasse}" style="${bordaAtivo}" onclick="professorSelecionarAluno('${al.id}')">
+          <div><strong>${al.nome}</strong> <span class="muted">(Mat. ${al.matricula || "-"})</span></div>
+          <span class="badge">${rotulo}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function professorCarregarHistoricoAgendasAluno(alunoId) {
+    const selHist = document.getElementById("profSelDataHistorico");
+    const detHist = document.getElementById("profDetalheHistoricoDia");
+    if (!selHist || !detHist) return;
+
+    selHist.innerHTML = "<option value=''>Carregando histórico...</option>";
+    detHist.innerHTML = "";
+
+    const { data, error } = await supabaseClient
+      .from("agenda_diaria")
+      .select("*")
+      .eq("aluno_id", alunoId)
+      .order("data_referencia", { ascending: false });
+
+    if (error) {
+      selHist.innerHTML = "<option value=''>Erro ao carregar histórico</option>";
+      return;
+    }
+
+    window.profHistoricoAgendasAluno = data || [];
+    if (window.profHistoricoAgendasAluno.length === 0) {
+      selHist.innerHTML = "<option value=''>Nenhuma agenda anterior registrada</option>";
+      detHist.innerHTML = "<p class='muted'>Sem registros anteriores para este aluno.</p>";
+      return;
+    }
+
+    selHist.innerHTML = window.profHistoricoAgendasAluno.map((ag, idx) =>
+      `<option value="${idx}">${isoParaBr(ag.data_referencia)} — Status: ${ag.status_dia}</option>`
+    ).join("");
+
+    professorMostrarAgendaHistoricoSelecionada();
+  }
+
+  function professorMostrarAgendaHistoricoSelecionada() {
+    const selHist = document.getElementById("profSelDataHistorico");
+    const detHist = document.getElementById("profDetalheHistoricoDia");
+    if (!selHist || !detHist) return;
+
+    const idx = parseInt(selHist.value, 10);
+    const ag = (window.profHistoricoAgendasAluno || [])[idx];
+    if (!ag) {
+      detHist.innerHTML = "";
+      return;
+    }
+
+    const evsTexto = [
+      ...(ag.eventualidades || []),
+      ...(ag.eventualidade_outro ? [`Outro: ${ag.eventualidade_outro}`] : [])
+    ].join(", ");
+
+    detHist.innerHTML = `
+      <div class="list-item" style="background:#ffffff;">
+        <p><strong>Data:</strong> ${isoParaBr(ag.data_referencia)}</p>
+        <p><strong>Comportamento:</strong> Alimentação: ${ag.comportamento_alimentacao || "-"} • Repouso: ${ag.comportamento_repouso || "-"} • Socialização: ${ag.comportamento_socializacao || "-"}</p>
+        <p><strong>Eventualmente:</strong> ${evsTexto || "Nenhum"}</p>
+        <p><strong>Medicamento:</strong> ${ag.medicamento_nome ? `${ag.medicamento_nome} (${ag.medicamento_dose || "sem dose"})` : "Nenhum"}</p>
+        <p><strong>Rotina / Ocorrências:</strong> ${(ag.ocorrencias_rotina || []).join(", ") || "Nenhuma"}</p>
+        <p><strong>Observações:</strong> ${ag.observacoes || "Sem observações adicionais."}</p>
+        ${ag.pedir_fruta_segunda ? `<div class="alerta-fruta">🍎 Fruta solicitada para segunda-feira: ${ag.fruta_solicitada}</div>` : ""}
+      </div>
+    `;
   }
 
   /* ===================== PAI ===================== */
